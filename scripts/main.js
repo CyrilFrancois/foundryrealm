@@ -3,10 +3,14 @@
 // Core Foundry only (no dependency): a pin is a Note (canvas marker) + a JournalEntry (its record; its ownership
 // decides whether players see the pin) + flags holding the link to its scene.
 // APIs used (Foundry v14 build 371, read in the shipped client source and https://foundryvtt.com/api/ on 2026-12-16):
-//   Hooks "init", "ready", "getSceneControlButtons", "activateNote", "updateNote", "deleteNote";
+//   Hooks "init", "ready", "canvasReady", "getSceneControlButtons", "activateNote", "updateNote", "deleteNote",
+//   "drawNotesLayer", "deactivateNotesLayer" (CanvasLayer#draw and InteractionLayer#deactivate call them);
 //   Scene.create then Level#update for the background (v14 keeps it on the scene's first Level),
 //   JournalEntry.create, Note via Scene#createEmbeddedDocuments, Scene#view, DialogV2, FilePicker,
-//   foundry.canvas.loadTexture, foundry.canvas.layers.NotesLayer#_onClickLeft.
+//   foundry.canvas.loadTexture, canvas.canvasCoordinatesFromClient.
+// One core method is wrapped, because no hook exists for a click on a layer: NotesLayer#_onClickLeft (the « Add pin »
+// tool). Through libWrapper when it is active (https://github.com/ruipin/fvtt-lib-wrapper), else a chained wrap that
+// calls whatever was there before (another module's wrap included).
 const MODULE_ID = "foundryrealm";
 const PIN_TOOL = "foundryrealm-pin";
 const PIN_ICON = "icons/svg/village.svg";
@@ -143,7 +147,10 @@ function pinParts(note) {
 async function renamePin(note, name) {
   name = String(name ?? "").trim();
   if (!name) throw new Error(t("Error.NoName"));
-  await note.update({ text: name }); // the updateNote hook renames the record and the scene
+  // Renamed here, awaited, so the promise resolves once note, record and scene carry the name (the updateNote hook
+  // skips this update; it still syncs a rename made through core's Note configuration).
+  await note.update({ text: name }, { [MODULE_ID]: { synced: true } });
+  await syncPinName(note);
 }
 
 async function syncPinName(note) {
@@ -280,30 +287,88 @@ function showPins(layer = canvas.notes) {
   layer.interactiveChildren = true;
 }
 
+/**
+ * Wrap a core method: through libWrapper when it is active, else a chained wrap (the previous function, whoever set
+ * it, is kept and called). fn receives (wrapped, ...args) in both cases, as libWrapper's MIXED type does.
+ * @param {string} target  libWrapper target path, e.g. "foundry.canvas.layers.NotesLayer.prototype._onClickLeft"
+ */
+function wrapCore(target, fn) {
+  if (globalThis.libWrapper) return globalThis.libWrapper.register(MODULE_ID, target, fn, "MIXED");
+  const parts = target.split(".");
+  const name = parts.pop();
+  const owner = parts.reduce((o, k) => o?.[k], globalThis);
+  if (typeof owner?.[name] !== "function") throw new Error(`${MODULE_ID} | cannot wrap ${target}`);
+  const previous = owner[name];
+  owner[name] = function (...args) { return fn.call(this, previous.bind(this), ...args); };
+}
+
+/* ------------------------- The first double-click on a pin after a page load ------------------------- */
+// Foundry unlocks audio on the page's first gesture (AudioHelper#onFirstGesture builds three AudioContexts in the
+// pointerdown listener: 1.4–2.1 s on the test PC, W265). PIXI stamps each pointer event with the time it is handled
+// (performance.now()), and core compares those stamps to the 250 ms double-click window, so the first double-click of
+// a page load reads as two slow clicks and core never activates the pin. The browser's own event.timeStamp is the
+// time of the input itself: two presses on a pin within the window by that clock activate it, once, when core
+// activated no note for that press.
+let lastPress = null;
+let lastCoreActivation = 0;
+
+/** The visible pin whose icon is under the pointer, by core's own hit area (the ControlIcon's square). */
+function pinAt(clientX, clientY) {
+  if (!canvas.ready) return null;
+  const view = canvas.app.view.getBoundingClientRect();
+  const global = new PIXI.Point(clientX - view.left, clientY - view.top);
+  return canvas.notes?.placeables.find((n) => {
+    const icon = n.controlIcon;
+    if (!n.visible || !icon?.worldVisible || !icon.hitArea || !flag(n.document, "pin")) return false;
+    const local = icon.toLocal(global);
+    return icon.hitArea.contains(local.x, local.y);
+  }) ?? null;
+}
+
+function onCanvasPointerDown(event) {
+  if (event.button !== 0) return;
+  const MIM = foundry.canvas.interaction.MouseInteractionManager;
+  const press = { at: event.timeStamp, x: event.clientX, y: event.clientY, handled: performance.now() };
+  const prev = lastPress;
+  lastPress = press;
+  if (!prev || (press.at - prev.at) > MIM.DOUBLE_CLICK_TIME_MS
+    || Math.hypot(press.x - prev.x, press.y - prev.y) > MIM.DOUBLE_CLICK_DISTANCE_PX) return;
+  lastPress = null; // a third press starts a new pair
+  const note = pinAt(press.x, press.y);
+  if (!note) return;
+  // Core handles this same press right after this listener. When it activated no note at all, activate the pin the
+  // way core does (Note#_onClickLeft2): through the activateNote hook, so other modules' hooks (a veto too) still run.
+  setTimeout(() => {
+    if (lastCoreActivation >= press.handled || !note.document?.parent) return;
+    Hooks.call("activateNote", note, {});
+  }, 50);
+}
+
 /* ---------------------------------------- Hooks ---------------------------------------- */
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "realmSceneId", { scope: "world", config: false, type: String, default: "" });
   // The « Add pin » tool: a left click on the Notes layer opens the pin dialog at that point.
-  const NotesLayer = foundry.canvas.layers.NotesLayer;
-  const original = NotesLayer.prototype._onClickLeft;
-  NotesLayer.prototype._onClickLeft = async function (event) {
-    if (game.activeTool !== PIN_TOOL || !game.user.isGM) return original.call(this, event);
+  wrapCore("foundry.canvas.layers.NotesLayer.prototype._onClickLeft", async function (wrapped, event) {
+    if (game.activeTool !== PIN_TOOL || !game.user.isGM) return wrapped(event);
     const p = event.getLocalPosition(canvas.stage);
     try { await pinDialog({ x: p.x, y: p.y }); } catch (err) { ui.notifications.error(err.message); console.error(err); }
-  };
-  // Core shows notes outside the Notes layer only when each user's « display notes » toggle is on (off by default):
-  // on a scene that holds FoundryRealm pins, the pins stay shown and clickable for everyone (layers/notes.mjs, 14.371).
-  for (const method of ["_draw", "_deactivate"]) {
-    const base = NotesLayer.prototype[method];
-    NotesLayer.prototype[method] = function (...args) {
-      const out = base.apply(this, args);
-      const show = () => showPins(this);
-      return out instanceof Promise ? out.then((r) => { show(); return r; }) : (show(), out);
-    };
-  }
+  });
   const version = game.modules.get(MODULE_ID)?.version ?? "?";
-  console.log(`${MODULE_ID} | init | module ${version} | Foundry ${game.version} | system ${game.system.id} ${game.system.version}`);
+  const via = globalThis.libWrapper ? "libWrapper" : "chained wrap";
+  console.log(`${MODULE_ID} | init | module ${version} | Foundry ${game.version} | system ${game.system.id} ${game.system.version} | wrap: ${via}`);
+});
+
+// Core shows notes outside the Notes layer only when each user's « display notes » toggle is on (off by default):
+// on a scene that holds FoundryRealm pins, the pins stay shown and clickable for everyone. Core sets the layer's
+// visibility in NotesLayer#_draw and #_deactivate, then calls these hooks (layers/notes.mjs, base/canvas-layer.mjs,
+// base/interaction-layer.mjs, 14.371).
+Hooks.on("drawNotesLayer", (layer) => showPins(layer));
+Hooks.on("deactivateNotesLayer", (layer) => showPins(layer));
+
+// The real-time double-click on pins (above): one listener on the canvas element, which lives for the whole session.
+Hooks.once("canvasReady", () => {
+  canvas.app.view.addEventListener("pointerdown", onCanvasPointerDown, { capture: true });
 });
 
 Hooks.on("getSceneControlButtons", (controls) => {
@@ -322,6 +387,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
 
 // A double-click on a pin opens its scene instead of its journal record.
 Hooks.on("activateNote", (note) => {
+  lastCoreActivation = performance.now();
   if (!flag(note.document, "pin")) return true;
   openPin(note.document);
   return false;
@@ -346,8 +412,8 @@ Hooks.on("deleteScene", (scene, _options, userId) => {
 });
 
 // A pin renamed through the core Note configuration renames its record and its scene too.
-Hooks.on("updateNote", (note, changes, _options, userId) => {
-  if (userId !== game.user.id || !flag(note, "pin") || !("text" in changes)) return;
+Hooks.on("updateNote", (note, changes, options, userId) => {
+  if (userId !== game.user.id || !flag(note, "pin") || !("text" in changes) || options?.[MODULE_ID]?.synced) return;
   syncPinName(note).catch((e) => console.error(`${MODULE_ID} |`, e));
 });
 

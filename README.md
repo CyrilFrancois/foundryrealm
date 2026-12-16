@@ -4,8 +4,8 @@ A Foundry VTT v14 module for a Pathfinder 2e campaign: a realm map with pins tha
 villages), and, in later versions, villages as hex maps whose establishments the players upgrade with the GM's
 approval.
 
-**State: 0.1.0, phase 1 (realm map and pins).** Foundry 14 (verified 14.371). Core Foundry only: no other module and
-no system API needed (made for pf2e, works with any system). English and French. No map, scene or picture is shipped:
+**State: 0.1.1, phase 1 (realm map and pins).** Foundry 14 (verified 14.371). Core Foundry only: no other module and
+no system API needed (made for pf2e, works with any system); uses libWrapper when it is installed, never requires it. English and French. No map, scene or picture is shipped:
 the GM builds the scenes from his own images.
 
 ## Install
@@ -63,14 +63,26 @@ Pins work on any scene, so a village scene can hold its own pins (a manor, a dis
 ## How it is built (core Foundry only)
 A pin is a core **Note** on the scene, linked to a **JournalEntry** whose ownership decides whether players see it,
 with the linked scene's id in the note's flags (`flags.foundryrealm.sceneId`). The double-click is taken over through
-the core `activateNote` hook. Scripts can use `game.modules.get("foundryrealm").api`: `setRealmMap(src)`,
+the core `activateNote` hook.
+
+**Living with other modules.** The module changes core behaviour only through hooks (`activateNote`,
+`drawNotesLayer`, `deactivateNotesLayer`, …), with one exception: no hook exists for a click on a canvas layer, so the
+**Add pin** tool wraps `NotesLayer.prototype._onClickLeft`. When [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)
+is active the wrap goes through it (type MIXED: other tools and modules get the original call); without it, a chained
+wrap calls whatever function was there before, another module's wrap included. The browser console's
+`foundryrealm | init` line says which (`wrap: libWrapper` or `wrap: chained wrap`).
+
+**The first double-click after a page load.** Foundry unlocks sound on the page's first click or key press by
+creating its audio contexts, which blocks the page for about 1–2 s on some PCs, and core then reads the two clicks of
+that first double-click as two slow single clicks. The module times a double-click on a pin by the browser's own input
+clock, so the first double-click opens the place like any other (0.1.1). Core's own map notes keep core's behaviour. Scripts can use `game.modules.get("foundryrealm").api`: `setRealmMap(src)`,
 `getRealmScene()`, `createPin({name, x, y, img, visible})`, `getPins(scene)`, `renamePin(note, name)`,
 `setPinVisible(note, visible)`, `isPinVisible(note)`, `deletePin(note, {deleteScene})`, `openPin(note)`.
 
 ## Development
 - The folder name must equal the `id` (`foundryrealm`) inside `Data/modules/`
   (https://foundryvtt.com/article/module-development/, read 2026-12-16).
-- Release: bump `version` and `download` in `module.json`, then `bash tools/release.sh` (builds `module.zip` from the
+- Release: bump `version` and `download` in `module.json`, write `tools/notes-<version>.md`, then `bash tools/release.sh` (builds `module.zip` from the
   shipped files only, tags `v<version>`, creates the GitHub release with `module.json` and `module.zip`).
 
 ## Licence
