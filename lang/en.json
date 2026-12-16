@@ -1,0 +1,49 @@
+{
+  "FOUNDRYREALM": {
+    "RealmMapName": "Realm map",
+    "PinFolder": "FoundryRealm pins",
+    "Tool": {
+      "SetRealm": "FoundryRealm: set the realm map (pick an image)",
+      "AddPin": "FoundryRealm: add a pin (click on the map)",
+      "Manage": "FoundryRealm: manage this scene's pins"
+    },
+    "Dialog": {
+      "AddPin": "Add a pin",
+      "Name": "Name",
+      "Image": "Map image",
+      "ImageHint": "empty: blank hex scene",
+      "ImageNote": "The pin creates its own scene: from this image, or blank with a hex grid if empty.",
+      "Visible": "Visible to players"
+    },
+    "Manage": {
+      "Title": "Pins on {scene}",
+      "Players": "Players",
+      "Shown": "shown",
+      "Hidden": "hidden",
+      "Open": "Open its scene",
+      "Rename": "Rename",
+      "Toggle": "Show or hide from players",
+      "Delete": "Delete the pin",
+      "DeleteAsk": "Delete the pin « {name} »? Its scene is kept unless you choose otherwise.",
+      "DeleteKeep": "Delete the pin, keep its scene",
+      "DeleteBoth": "Delete the pin and its scene",
+      "Cancel": "Cancel",
+      "None": "No FoundryRealm pin on this scene yet.",
+      "Close": "Close"
+    },
+    "Info": {
+      "RealmSet": "Realm map set: {name}",
+      "PinAdded": "Pin added: {name}"
+    },
+    "Warn": {
+      "SceneMissing": "The scene of « {name} » no longer exists.",
+      "NoAccess": "You cannot see the scene of « {name} » yet."
+    },
+    "Error": {
+      "GMOnly": "Only a GM can do this.",
+      "NoName": "A pin needs a name.",
+      "NoScene": "No scene is open.",
+      "ImageLoad": "Cannot load the image {src}."
+    }
+  }
+}

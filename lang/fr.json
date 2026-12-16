@@ -1,0 +1,49 @@
+{
+  "FOUNDRYREALM": {
+    "RealmMapName": "Carte du royaume",
+    "PinFolder": "Épingles FoundryRealm",
+    "Tool": {
+      "SetRealm": "FoundryRealm : choisir la carte du royaume (une image)",
+      "AddPin": "FoundryRealm : ajouter une épingle (cliquer sur la carte)",
+      "Manage": "FoundryRealm : gérer les épingles de cette scène"
+    },
+    "Dialog": {
+      "AddPin": "Ajouter une épingle",
+      "Name": "Nom",
+      "Image": "Image de la carte",
+      "ImageHint": "vide : scène vierge en hexagones",
+      "ImageNote": "L'épingle crée sa propre scène : à partir de cette image, ou vierge avec une grille hexagonale si vide.",
+      "Visible": "Visible des joueurs"
+    },
+    "Manage": {
+      "Title": "Épingles de {scene}",
+      "Players": "Joueurs",
+      "Shown": "visible",
+      "Hidden": "cachée",
+      "Open": "Ouvrir sa scène",
+      "Rename": "Renommer",
+      "Toggle": "Montrer ou cacher aux joueurs",
+      "Delete": "Supprimer l'épingle",
+      "DeleteAsk": "Supprimer l'épingle « {name} » ? Sa scène est conservée, sauf si vous choisissez l'inverse.",
+      "DeleteKeep": "Supprimer l'épingle, garder sa scène",
+      "DeleteBoth": "Supprimer l'épingle et sa scène",
+      "Cancel": "Annuler",
+      "None": "Aucune épingle FoundryRealm sur cette scène.",
+      "Close": "Fermer"
+    },
+    "Info": {
+      "RealmSet": "Carte du royaume définie : {name}",
+      "PinAdded": "Épingle ajoutée : {name}"
+    },
+    "Warn": {
+      "SceneMissing": "La scène de « {name} » n'existe plus.",
+      "NoAccess": "Vous ne pouvez pas encore voir la scène de « {name} »."
+    },
+    "Error": {
+      "GMOnly": "Seul un MJ peut faire cela.",
+      "NoName": "Une épingle a besoin d'un nom.",
+      "NoScene": "Aucune scène n'est ouverte.",
+      "ImageLoad": "Impossible de charger l'image {src}."
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "foundryrealm",
+  "title": "FoundryRealm",
+  "description": "Realm map with GM pins that create and open linked scenes (phase 1); village hex maps with upgradable establishments to come. Built for a Pathfinder 2e campaign; uses only core Foundry.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "authors": [
+    {
+      "name": "Cyril François",
+      "url": "https://github.com/CyrilFrancois"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "fr",
+      "name": "Français",
+      "path": "lang/fr.json"
+    }
+  ],
+  "readme": "README.md",
+  "license": "LICENSE",
+  "url": "https://github.com/CyrilFrancois/foundryrealm",
+  "manifest": "https://github.com/CyrilFrancois/foundryrealm/releases/latest/download/module.json",
+  "download": "https://github.com/CyrilFrancois/foundryrealm/releases/download/v0.1.0/module.zip",
+  "bugs": "https://github.com/CyrilFrancois/foundryrealm/issues"
+}
