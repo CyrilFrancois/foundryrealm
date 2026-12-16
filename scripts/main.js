@@ -1,4 +1,5 @@
 // FoundryRealm: entry point.
+// Phase 2 (0.2.0): village hex maps, in village.js.
 // Phase 1 (0.1.0): a realm map scene set from the GM's image, and GM pins on it that each create and open a linked scene.
 // Core Foundry only (no dependency): a pin is a Note (canvas marker) + a JournalEntry (its record; its ownership
 // decides whether players see the pin) + flags holding the link to its scene.
@@ -11,6 +12,10 @@
 // One core method is wrapped, because no hook exists for a click on a layer: NotesLayer#_onClickLeft (the « Add pin »
 // tool). Through libWrapper when it is active (https://github.com/ruipin/fvtt-lib-wrapper), else a chained wrap that
 // calls whatever was there before (another module's wrap included).
+import { registerVillage, getVillage, validateVillage, setVillageMap, getEstablishments, getHex, establishmentAt,
+  createEstablishment, updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown,
+  hexAtPoint, hexCenter, painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS } from "./village.js";
+
 const MODULE_ID = "foundryrealm";
 const PIN_TOOL = "foundryrealm-pin";
 const PIN_ICON = "icons/svg/village.svg";
@@ -346,6 +351,8 @@ function onCanvasPointerDown(event) {
 
 /* ---------------------------------------- Hooks ---------------------------------------- */
 
+registerVillage(); // phase 2: the village layer, its scene controls and hooks (village.js)
+
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "realmSceneId", { scope: "world", config: false, type: String, default: "" });
   // The « Add pin » tool: a left click on the Notes layer opens the pin dialog at that point.
@@ -426,6 +433,10 @@ Hooks.on("deleteNote", (note, _options, userId) => {
 
 Hooks.once("ready", () => {
   game.modules.get(MODULE_ID).api = { setRealmMap, getRealmScene, createPin, getPins, renamePin, setPinVisible,
-    isPinVisible, deletePin, openPin };
+    isPinVisible, deletePin, openPin,
+    // Phase 2 (0.2.0): village hex maps (village.js).
+    setVillageMap, getVillage, validateVillage, getEstablishments, getHex, establishmentAt, createEstablishment,
+    updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown, hexAtPoint, hexCenter,
+    painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS };
   console.log(`${MODULE_ID} | ready | user ${game.user.name} | GM ${game.user.isGM}`);
 });

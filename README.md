@@ -4,7 +4,7 @@ A Foundry VTT v14 module for a Pathfinder 2e campaign: a realm map with pins tha
 villages), and, in later versions, villages as hex maps whose establishments the players upgrade with the GM's
 approval.
 
-**State: 0.1.1, phase 1 (realm map and pins).** Foundry 14 (verified 14.371). Core Foundry only: no other module and
+**State: 0.2.0, phase 2 (village hex maps: layout layer) on top of phase 1 (realm map and pins).** Foundry 14 (verified 14.371). Core Foundry only: no other module and
 no system API needed (made for pf2e, works with any system); uses libWrapper when it is installed, never requires it. English and French. No map, scene or picture is shipped:
 the GM builds the scenes from his own images.
 
@@ -53,6 +53,36 @@ All tools are in the **Journal Notes** controls (the bookmark icon on the left),
 
 Pins work on any scene, so a village scene can hold its own pins (a manor, a district) the same way.
 
+## Village maps (0.2.0)
+A pin's scene becomes a **village**: the GM's map image under Foundry's core hex grid, where each hex has a terrain and
+the buildings are **establishments**, each a footprint of several hexes. Nothing applies a rule: the data describes the
+village for the GM, the players and later views (a 3D/voxel view reads the same record). All tools are in the
+**FoundryRealm village** controls (the rook icon on the left), GM only:
+
+| Tool | What it does |
+|---|---|
+| **Set village map** (image icon) | On a pin's scene: pick the village image and a hex size (default 200 px, for a map drawn with 200 px squares). The image becomes the background at its own size under a hex grid. Running it again (another image or size) keeps the scene and all its data; a new hex size moves every footprint and hex field to the new hexes covering its old place (by area) and says how many moved. Change the size here, not in the scene settings: there the module only warns. |
+| **Paint** (brush) | Click hexes to add them to the establishment being painted, click again to remove. A hex belongs to one establishment at most: a hex of another one is refused. With none chosen, the first click asks for a name. |
+| **Select hexes** (hand) | Click hexes to select them (white outline); shows each hex's terrain, elevation (↑n) and a ✎ when it has a description; hexes whose terrain is doubtful are outlined in magenta. |
+| **Hex fields** (mountain) | Terrain (fixed list: grass, field, road, plaza, water, forest, rock, wall, building, void), elevation (integer) and a description (the GM's words) for the selected hexes. Empty clears. |
+| **Establishments** (list) | New, paint this one, edit (name and description), rotate 60°, delete. |
+| **Outlines** (eye) | Show or hide the establishments' outlines and names for the players. The GM always sees them while the village tools are open. |
+| **Terrain from a mask** (layers) | Pick a *terrain mask*: an image with the map's proportions where each pixel is one terrain colour (below). Every hex gets the terrain that covers most of it, with that share as its confidence (under 60 % = doubtful); each building blob of the mask becomes an establishment named « Building n ». Run it again after changing the hex size: the layout is rebuilt. Establishments the GM made, or edited after the mask made them (renamed, described, rotated, repainted), are kept as they are, and so are elevations and descriptions. |
+| **Export layout** (file) | Writes `worlds/<world>/foundryrealm/layout-<scene id>.json`: the grid, every map hex (`q, r`, terrain, confidence, elevation, establishmentId, description) and every establishment (footprint, rotation, level, description, assets). |
+
+**Terrain mask colours** (RGB): void 0,0,0 · grass 110,190,70 · field 230,200,60 · road 150,110,70 · plaza 200,160,120 ·
+water 40,120,230 · forest 20,90,30 · rock 150,150,150 · wall 90,40,20 · building 220,40,40. Paint it in any image
+editor over the map (one layer per terrain), export it flat with no smoothing, as PNG.
+
+**Players** see the village map and its hex grid, move their tokens on it as on any Foundry hex scene, and see the
+outlines when the GM shows them; they get no village tool and cannot write the village data.
+
+**The data** sits in the scene's flags (`flags.foundryrealm.village`), checked by `validateVillage` before every write:
+hexes in axial `q, r` (Foundry's `HexagonalGrid#offsetToCube`), with `terrain`, `confidence`, `elevation`,
+`description`; establishments with `id`, `name`, `description`, `level`, `footprint` (its hexes), `rotation` (0–5, 60°
+steps) and per level `assets` {`image2d`, optional `model3d`, `floors: [{name, height}]`}. Tokens keep Foundry's own
+position.
+
 ## What players see
 - Pins marked visible, on any scene that holds pins, even with Foundry's « display notes » toggle off (on such a
   scene the toggle does not hide pins, for the GM either); hidden pins do not show.
@@ -78,6 +108,16 @@ that first double-click as two slow single clicks. The module times a double-cli
 clock, so the first double-click opens the place like any other (0.1.1). Core's own map notes keep core's behaviour. Scripts can use `game.modules.get("foundryrealm").api`: `setRealmMap(src)`,
 `getRealmScene()`, `createPin({name, x, y, img, visible})`, `getPins(scene)`, `renamePin(note, name)`,
 `setPinVisible(note, visible)`, `isPinVisible(note)`, `deletePin(note, {deleteScene})`, `openPin(note)`.
+
+Village API (0.2.0), for later phases and scripts:
+- read: `getEstablishments(scene)`, `getHex(scene, q, r)` → `{q, r, i, j, x, y, terrain, confidence, elevation,
+  description, establishmentId}`, `establishmentAt(scene, q, r)`, `getVillage(scene)`, `hexAtPoint(scene, {x, y})`,
+  `hexCenter(scene, {q, r})`, `mapHexes(scene)`, `buildLayout(scene)`;
+- write (GM): `setVillageMap(scene, src, {gridSize})`, `createEstablishment(scene, {name})`,
+  `updateEstablishment(scene, id, {name, description, rotation, level})`, `deleteEstablishment(scene, id)`,
+  `toggleFootprintHex(scene, id, {q, r})`, `setHexFields(scene, hexes, {terrain, elevation, description})`,
+  `setOutlinesShown(scene, shown)`, `applyTerrainMask(scene, src)`, `exportLayout(scene)`;
+- checks: `validateVillage(record)`, `validateLayout(layout)` return the list of problems (empty = valid).
 
 ## Development
 - The folder name must equal the `id` (`foundryrealm`) inside `Data/modules/`

@@ -44,6 +44,72 @@
       "NoName": "A pin needs a name.",
       "NoScene": "No scene is open.",
       "ImageLoad": "Cannot load the image {src}."
+    },
+    "Village": {
+      "Control": "FoundryRealm village",
+      "DefaultName": "Building {n}",
+      "Tool": {
+        "Paint": "Paint an establishment: click hexes to add or remove them",
+        "Select": "Select hexes (for terrain and elevation)",
+        "EditFields": "Set terrain and elevation on the selected hexes",
+        "Establishments": "Establishments of this village",
+        "SetMap": "Set village map (image and hex size)",
+        "Outlines": "Show establishments' outlines to players",
+        "Mask": "Terrain from a mask image (sets every hex, makes the mask's buildings establishments)",
+        "Export": "Export the layout as JSON (world data)"
+      },
+      "Dialog": {
+        "SetMap": "Village map: {name}",
+        "Image": "Village image",
+        "HexSize": "Hex size (px)",
+        "HexSizeHint": "200 px matches a map drawn with 200 px squares. Changing the size or the image keeps this scene and its data.",
+        "KeepsData": "Establishments and hex fields are kept. A new hex size moves the hexes under them: check the footprints after.",
+        "NewEstablishment": "New establishment",
+        "Fields": "Hex fields ({n} hexes)",
+        "Terrain": "Terrain",
+        "Elevation": "Elevation (integer)",
+        "FieldsHint": "Terrain from the fixed list, an integer, and free text; used by no rule. Empty clears the field.",
+        "Description": "Description (the GM's words)"
+      },
+      "Manage": {
+        "Title": "Establishments of {name}",
+        "Hexes": "Hexes",
+        "Rotation": "Rotation",
+        "Paint": "Paint this one",
+        "Rename": "Rename",
+        "Rotate": "Rotate 60°",
+        "Delete": "Delete",
+        "DeleteAsk": "Delete « {name} » ({n} hexes)? Its hexes become free.",
+        "None": "No establishment yet.",
+        "New": "New establishment"
+      },
+      "Info": {
+        "MapSet": "Village map set: {name}",
+        "Painting": "Painting « {name} »: click hexes to add or remove them.",
+        "FieldsSet": "Fields set on {n} hexes.",
+        "Sampling": "Sampling the terrain mask…",
+        "Sampled": "Terrain set on {hexes} hexes; {doubtful} doubtful ({share} %); {n} buildings from the mask.",
+        "Exported": "Layout exported: {path} ({hexes} hexes, {n} establishments).",
+        "GridRemapped": "New hex size: {est} establishments and {hexes} hexes with fields moved to the hexes under their old place. Check the footprints, then run « Terrain from a mask image » again."
+      },
+      "Warn": {
+        "SetMapFirst": "Set the village map first (FoundryRealm village controls, image icon).",
+        "SelectHexes": "Select hexes first (hand tool, click on the map).",
+        "GridMoved": "The hex size or type was changed outside « Set village map »: the establishments' hexes now sit elsewhere on the map. Set the old size back in the scene settings, then change it with « Set village map », which moves them."
+      },
+      "Error": {
+        "NotVillage": "« {name} » is not a FoundryRealm village.",
+        "NotPinScene": "« {name} » is not a pin's scene: open a place from its pin first.",
+        "NoImage": "Pick an image.",
+        "HexSize": "The hex size must be a whole number of at least {min} px.",
+        "NoName": "An establishment needs a name.",
+        "NoEstablishment": "No establishment {id} here.",
+        "HexTaken": "Hex {hex} already belongs to « {name} ».",
+        "Elevation": "Elevation must be a whole number.",
+        "Invalid": "Village data refused: {problems}",
+        "MaskSize": "The mask is {w}×{h}; the map is {sw}×{sh}. A mask must have the map's proportions.",
+        "Export": "Layout export failed: {msg}"
+      }
     }
   }
 }

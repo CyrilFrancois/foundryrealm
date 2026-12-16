@@ -44,6 +44,72 @@
       "NoName": "Une épingle a besoin d'un nom.",
       "NoScene": "Aucune scène n'est ouverte.",
       "ImageLoad": "Impossible de charger l'image {src}."
+    },
+    "Village": {
+      "Control": "Village FoundryRealm",
+      "DefaultName": "Bâtiment {n}",
+      "Tool": {
+        "Paint": "Peindre un établissement : cliquer des hexagones pour les ajouter ou les retirer",
+        "Select": "Sélectionner des hexagones (terrain et altitude)",
+        "EditFields": "Terrain et altitude des hexagones sélectionnés",
+        "Establishments": "Établissements de ce village",
+        "SetMap": "Carte du village (image et taille des hexagones)",
+        "Outlines": "Montrer les contours des établissements aux joueurs",
+        "Mask": "Terrain depuis une image-masque (pose chaque hexagone, fait des bâtiments du masque des établissements)",
+        "Export": "Exporter la disposition en JSON (données du monde)"
+      },
+      "Dialog": {
+        "SetMap": "Carte du village : {name}",
+        "Image": "Image du village",
+        "HexSize": "Taille des hexagones (px)",
+        "HexSizeHint": "200 px correspond à une carte dessinée en cases de 200 px. Changer la taille ou l'image garde cette scène et ses données.",
+        "KeepsData": "Les établissements et les champs des hexagones sont gardés. Une nouvelle taille déplace les hexagones sous eux : vérifiez les emprises ensuite.",
+        "NewEstablishment": "Nouvel établissement",
+        "Fields": "Champs des hexagones ({n})",
+        "Terrain": "Terrain",
+        "Elevation": "Altitude (entier)",
+        "FieldsHint": "Terrain de la liste fixe, un entier et un texte libre ; utilisés par aucune règle. Vide efface le champ.",
+        "Description": "Description (les mots du MJ)"
+      },
+      "Manage": {
+        "Title": "Établissements de {name}",
+        "Hexes": "Hexagones",
+        "Rotation": "Rotation",
+        "Paint": "Peindre celui-ci",
+        "Rename": "Renommer",
+        "Rotate": "Tourner de 60°",
+        "Delete": "Supprimer",
+        "DeleteAsk": "Supprimer « {name} » ({n} hexagones) ? Ses hexagones redeviennent libres.",
+        "None": "Aucun établissement pour l'instant.",
+        "New": "Nouvel établissement"
+      },
+      "Info": {
+        "MapSet": "Carte du village posée : {name}",
+        "Painting": "Peinture de « {name} » : cliquez des hexagones pour les ajouter ou les retirer.",
+        "FieldsSet": "Champs posés sur {n} hexagones.",
+        "Sampling": "Lecture du masque de terrain…",
+        "Sampled": "Terrain posé sur {hexes} hexagones ; {doubtful} douteux ({share} %) ; {n} bâtiments depuis le masque.",
+        "Exported": "Disposition exportée : {path} ({hexes} hexagones, {n} établissements).",
+        "GridRemapped": "Nouvelle taille d'hexagone : {est} établissements et {hexes} hexagones à champs déplacés sur les hexagones de leur ancien emplacement. Vérifiez les empreintes, puis relancez « Terrain depuis une image-masque »."
+      },
+      "Warn": {
+        "SetMapFirst": "Posez d'abord la carte du village (contrôles Village FoundryRealm, icône image).",
+        "SelectHexes": "Sélectionnez d'abord des hexagones (outil main, clic sur la carte).",
+        "GridMoved": "La taille ou le type d'hexagone a changé hors de « Carte du village » : les hexagones des établissements sont maintenant ailleurs sur la carte. Remettez l'ancienne taille dans la configuration de la scène, puis changez-la avec « Carte du village », qui les déplace."
+      },
+      "Error": {
+        "NotVillage": "« {name} » n'est pas un village FoundryRealm.",
+        "NotPinScene": "« {name} » n'est pas la scène d'une épingle : ouvrez d'abord un lieu depuis son épingle.",
+        "NoImage": "Choisissez une image.",
+        "HexSize": "La taille des hexagones doit être un nombre entier d'au moins {min} px.",
+        "NoName": "Un établissement a besoin d'un nom.",
+        "NoEstablishment": "Aucun établissement {id} ici.",
+        "HexTaken": "L'hexagone {hex} appartient déjà à « {name} ».",
+        "Elevation": "L'altitude doit être un nombre entier.",
+        "Invalid": "Données du village refusées : {problems}",
+        "MaskSize": "Le masque fait {w}×{h} ; la carte {sw}×{sh}. Un masque doit avoir les proportions de la carte.",
+        "Export": "Échec de l'export de la disposition : {msg}"
+      }
     }
   }
 }

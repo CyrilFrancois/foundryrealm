@@ -26,7 +26,7 @@ EOF
 # Shipped files: exactly what Foundry loads, nothing from tools/, dist/ or git.
 "$PY" - "$OUT/module.zip" <<'EOF'
 import sys, zipfile, pathlib
-files = ["module.json", "README.md", "LICENSE", "scripts/main.js"] + sorted(str(p).replace("\\", "/") for p in pathlib.Path("lang").glob("*.json"))
+files = ["module.json", "README.md", "LICENSE"] + sorted(str(p).replace("\\", "/") for p in pathlib.Path("scripts").glob("*.js")) + sorted(str(p).replace("\\", "/") for p in pathlib.Path("lang").glob("*.json"))
 with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as z:
     for f in files:
         z.write(f, f)
