@@ -37,7 +37,13 @@ cp module.json "$OUT/module.json"
 [ "${1:-}" = "--build-only" ] && { echo "built $OUT/ for $TAG"; exit 0; }
 
 if [ -n "$(git status --porcelain)" ]; then echo "working tree not clean: commit first" >&2; exit 1; fi
-git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || git tag -a "$TAG" -m "FoundryRealm $VERSION"
+# An existing tag must already name this commit: a zip built from newer files under an old tag would lie.
+if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+  [ "$(git rev-parse "$TAG^{commit}")" = "$(git rev-parse HEAD)" ] || { echo "$TAG already tags another commit: bump the version" >&2; exit 1; }
+else
+  git tag -a "$TAG" -m "FoundryRealm $VERSION"
+fi
+if gh release view "$TAG" >/dev/null 2>&1; then echo "release $TAG already exists: bump the version" >&2; exit 1; fi
 git push origin "$TAG"
 gh release create "$TAG" "$OUT/module.json" "$OUT/module.zip" --title "FoundryRealm $VERSION" --notes-file "tools/notes-$VERSION.md"
 echo "released $TAG"
