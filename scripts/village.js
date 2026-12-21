@@ -16,6 +16,8 @@
 // HexagonalGrid#getOffset/offsetToCube/cubeToOffset/getVertices/getCenterPoint, CONFIG.Canvas.layers,
 // InteractionLayer#_onClickLeft, the getSceneControlButtons and updateScene hooks.
 
+import { describeBuildingDialog, restoreBuildingDialog } from "./building.js";
+
 export const MODULE_ID = "foundryrealm";
 export const SCHEMA = 1;
 export const DEFAULT_HEX_SIZE = 200; // D-15: the village battle maps use 200 px squares
@@ -379,6 +381,51 @@ export async function updateEstablishment(scene, id, { name, description, rotati
       e.assets[String(e.level)] ??= { image2d: "", floors: [] };
     }
     return foundry.utils.deepClone(e);
+  });
+}
+
+/**
+ * Phase 4: store a building generated from the GM's description as the establishment's next level (n + 1), with its
+ * parts spec (assets[n+1].building) and floors; levels above n (left by a restore) are dropped, level n stays as the
+ * one « Restore » goes back to. Returns the new level.
+ */
+export async function setBuildingLevel(scene, id, { spec, floors = [], description } = {}) {
+  return mutate(scene, (v) => {
+    const e = findEst(v, id);
+    delete e.origin;
+    const n = e.level + 1;
+    for (const k of Object.keys(e.assets)) if (Number(k) >= n) delete e.assets[k];
+    e.assets[String(n)] = { image2d: "", floors: floors.map((f) => ({ name: String(f.name), height: Number(f.height) })), building: spec,
+      ...(description !== undefined ? { description: String(description).trim() } : {}) };
+    e.level = n;
+    if (description !== undefined) e.description = String(description).trim();
+    return n;
+  });
+}
+
+/** Phase 4: go back to the previous level (n − 1); level n is kept above it. Returns the level now shown. */
+export async function restoreBuildingLevel(scene, id) {
+  return mutate(scene, (v) => {
+    const e = findEst(v, id);
+    if (!(e.level > 1) || !e.assets[String(e.level - 1)]) throw new Error(t("Building.NoPrevious", { name: e.name }));
+    e.level -= 1;
+    const d = e.assets[String(e.level)].description;
+    if (typeof d === "string") e.description = d;
+    return e.level;
+  });
+}
+
+/**
+ * Phase 4, the watcher's rollback: the establishment's level, assets and description go back exactly to the snapshot
+ * taken before a level the scene gate refused (levels a restore had kept above it included). Returns the level shown.
+ */
+export async function revertBuildingLevel(scene, id, snap) {
+  return mutate(scene, (v) => {
+    const e = findEst(v, id);
+    e.level = snap.level;
+    e.assets = foundry.utils.deepClone(snap.assets);
+    if (snap.description !== undefined) e.description = snap.description;
+    return e.level;
   });
 }
 
@@ -929,6 +976,8 @@ export async function establishmentsDialog(scene = canvas.scene) {
         <button type="button" data-act="paint" title="${t("Village.Manage.Paint")}"><i class="fa-solid fa-paintbrush"></i></button>
         <button type="button" data-act="rename" title="${t("Village.Manage.Rename")}"><i class="fa-solid fa-pen"></i></button>
         <button type="button" data-act="rotate" title="${t("Village.Manage.Rotate")}"><i class="fa-solid fa-rotate-right"></i></button>
+        <button type="button" data-act="describe" title="${t("Building.Describe")}"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        ${e.level > 1 ? `<button type="button" data-act="restore" title="${t("Building.Restore", { level: e.level - 1 })}"><i class="fa-solid fa-clock-rotate-left"></i></button>` : ""}
         <button type="button" data-act="delete" title="${t("Village.Manage.Delete")}"><i class="fa-solid fa-trash"></i></button>
       </td></tr>`).join("");
   const content = (list.length
@@ -968,6 +1017,10 @@ export async function establishmentsDialog(scene = canvas.scene) {
         if (r?.name?.trim()) await updateEstablishment(scene, id, { name: r.name, description: r.description ?? "" });
       } else if (act === "rotate") {
         await updateEstablishment(scene, id, { rotation: e.rotation + 1 });
+      } else if (act === "describe") {
+        await describeBuildingDialog(scene, e);
+      } else if (act === "restore") {
+        await restoreBuildingDialog(scene, e);
       } else if (act === "delete") {
         const ok = await DialogV2.confirm({ window: { title: t("Village.Manage.Delete") },
           content: `<p>${t("Village.Manage.DeleteAsk", { name: esc(e.name), n: e.footprint.length })}</p>` });

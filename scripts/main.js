@@ -14,9 +14,11 @@
 // calls whatever was there before (another module's wrap included).
 import { registerVillage, getVillage, validateVillage, setVillageMap, getEstablishments, getHex, establishmentAt,
   createEstablishment, updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown,
-  hexAtPoint, hexCenter, painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS } from "./village.js";
-import { registerVoxel, readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox } from "./voxel.js";
+  hexAtPoint, hexCenter, painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS,
+  setBuildingLevel, restoreBuildingLevel, revertBuildingLevel } from "./village.js";
+import { registerVoxel, readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, swapVoxelChunks } from "./voxel.js";
 import { layoutHash } from "./voxel-hash.js";
+import { registerBuilding, requestBuild, buildQueue } from "./building.js";
 
 const MODULE_ID = "foundryrealm";
 const PIN_TOOL = "foundryrealm-pin";
@@ -355,6 +357,7 @@ function onCanvasPointerDown(event) {
 
 registerVillage(); // phase 2: the village layer, its scene controls and hooks (village.js)
 registerVoxel(); // phase 3: « Build voxel scene » in the village tools, after them (voxel.js)
+registerBuilding(); // phase 4: the GM sees each « Describe / rebuild » request's progress (building.js)
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "realmSceneId", { scope: "world", config: false, type: String, default: "" });
@@ -442,6 +445,8 @@ Hooks.once("ready", () => {
     updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown, hexAtPoint, hexCenter,
     painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS,
     // Phase 3 (0.3.0): voxel scenes through 3D Canvas (voxel.js).
-    readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, layoutHash };
+    readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, layoutHash,
+    // Phase 4: buildings from the GM's description (building.js; the generator is the local watcher, voxel/foundry/watch.mjs).
+    requestBuild, buildQueue, setBuildingLevel, restoreBuildingLevel, revertBuildingLevel, swapVoxelChunks };
   console.log(`${MODULE_ID} | ready | user ${game.user.name} | GM ${game.user.isGM}`);
 });

@@ -130,6 +130,22 @@
       "Loading": "Chargement des modèles 3D… {ready} sur {total}",
       "Failed": "La scène voxel n'a pas été placée : {error}. Cliquez sur « Construire la scène voxel » pour réessayer.",
       "Partial": "Les tuiles voxel sont placées, mais seuls {ready} modèles 3D sur {total} ont chargé en 2 minutes. Rechargez la page ; s'il en manque encore, cliquez à nouveau sur « Construire la scène voxel »."
+    },
+    "Building": {
+      "Describe": "Décrire / reconstruire (Claude génère le bâtiment)",
+      "DescribeTitle": "Décrire {name}",
+      "DescribeHint": "Décrivez le bâtiment en mots simples (« une maison à colombages de deux étages au toit d'ardoise »). Le générateur voxel de cet ordinateur le construit et garde la version actuelle comme niveau précédent.",
+      "Restore": "Revenir au niveau {level}",
+      "RestoreTitle": "Restaurer {name}",
+      "RestoreAsk": "Revenir du niveau {from} au niveau {to} pour {name} ? Le niveau {from} est conservé et peut être décrit à nouveau.",
+      "NoPrevious": "{name} n'a pas de niveau précédent.",
+      "Busy": "Une demande pour ce bâtiment est déjà en cours : attendez son résultat.",
+      "Queued": "{name} : demande envoyée au générateur voxel de cet ordinateur.",
+      "Generating": "{name} : génération du bâtiment…",
+      "Placing": "{name} : bâtiment vérifié, mise en place des voxels…",
+      "Done": "{name} : niveau {level} construit en {s} s.",
+      "Unchanged": "{name} : Claude a rendu le bâtiment déjà en place ; le niveau {level} reste.",
+      "Failed": "{name} : non construit ({error}). Le bâtiment précédent reste."
     }
   }
 }

@@ -125,6 +125,17 @@ Multiplier »): on a PC with an integrated AMD Radeon the whole village ran at 2
 API (GM): `readVoxelManifest(scene)`, `voxelFreshness(layout, manifest)`, `placeVoxelScene(scene, manifest, {mode, base})`,
 `removeVoxelScene(scene)`, `voxelTiles(scene)`, `tileBox(bbox)`, `layoutHash(layout)`.
 
+**Buildings from a description (on main, not released).** In the Establishments list each building gains
+**Describe / rebuild** (wand icon) and **Restore** (when it has a previous level). The GM writes what the building should
+be (« a stone forge with a tall chimney », « add a second storey and a chimney »); the module stores the request in the
+scene's flags (`flags.foundryrealm.buildQueue`). A generator on the GM's own computer, kept outside this repository,
+picks it up, builds the new level and swaps the building's 3D models in place; the GM sees « generating », « placing »,
+then the result. The previous level stays: **Restore** goes back to it (refused while a request for that building is
+running). Without that generator a request simply waits. No key and no generator are in this module.
+API (GM): `requestBuild(scene, id, {kind, description})`, `buildQueue(scene)`, `setBuildingLevel(scene, id, {spec,
+floors, description})`, `restoreBuildingLevel(scene, id)`, `revertBuildingLevel(scene, id, snapshot)`,
+`swapVoxelChunks(scene, manifest, ids)`.
+
 Village API (0.2.0), for later phases and scripts:
 - read: `getEstablishments(scene)`, `getHex(scene, q, r)` → `{q, r, i, j, x, y, terrain, confidence, elevation,
   description, establishmentId}`, `establishmentAt(scene, q, r)`, `getVillage(scene)`, `hexAtPoint(scene, {x, y})`,

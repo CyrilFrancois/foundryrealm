@@ -47,6 +47,55 @@ export function tileBox(b) {
 
 export const voxelTiles = (scene) => scene.tiles.filter((x) => x.getFlag(MODULE_ID, "voxel"));
 
+/** The box, elevation and model of one mesh's Tile. A rebuilt chunk has a new file name (its revision is in it), so a
+ *  swapped model is never served from the browser's cache; 3D Canvas picks its loader from the extension. */
+function voxelTileData(scene, it, base) {
+  // Foundry v14: a Tile's x, y is its anchor point (texture.anchorX/Y); 3D Canvas centres the model there too
+  const box = tileBox(it.bbox);
+  return { ...box, elevation: it.bbox.bottom * (scene.grid.distance / scene.grid.size),
+    flags: { [L3D]: { model3d: `${base}/${it.glb}`, depth: Math.round(it.bbox.depth) } } };
+}
+
+/** A whole new Tile document for one mesh (placement, or a chunk that first appears after a rebuild). */
+function voxelTileDoc(scene, manifest, it, base, mode) {
+  const d = voxelTileData(scene, it, base);
+  return { ...d, texture: { src: null, anchorX: 0.5, anchorY: 0.5 }, locked: true,
+    flags: {
+      [MODULE_ID]: { voxel: { mode, id: it.id ?? `${it.q},${it.r}`, layoutHash: manifest.layoutHash, triangles: it.triangles, rev: it.rev ?? null } },
+      [L3D]: { ...d.flags[L3D], fillType: "stretch", autoGround: false, autoCenter: false, collision: true, sight: false, castShadow: false },
+    } };
+}
+
+/**
+ * Phase 4: swap the meshes of some chunks in place (a building rebuilt): each placed chunk Tile whose id is listed takes
+ * its new box and model from the manifest; 3D Canvas reloads a Tile whose model flag changed. Returns the count swapped.
+ */
+export async function swapVoxelChunks(scene, manifest, ids, { base = voxelDir(scene) } = {}) {
+  if (!game.user.isGM) throw new Error("GM only");
+  const want = new Set(ids);
+  const byId = new Map(manifest.chunks.map((c) => [c.id, c]));
+  const updates = [], gone = [], seen = new Set();
+  for (const tile of voxelTiles(scene)) {
+    const f = tile.getFlag(MODULE_ID, "voxel");
+    if (f.mode !== "chunks" || !want.has(f.id)) continue;
+    seen.add(f.id);
+    if (!byId.has(f.id)) { gone.push(tile.id); continue; } // the chunk is empty now (rebuild dropped it)
+    const it = byId.get(f.id);
+    const d = voxelTileData(scene, it, base);
+    updates.push({ _id: tile.id, x: d.x, y: d.y, width: d.width, height: d.height, elevation: d.elevation,
+      [`flags.${L3D}.model3d`]: d.flags[L3D].model3d, [`flags.${L3D}.depth`]: d.flags[L3D].depth,
+      [`flags.${MODULE_ID}.voxel.triangles`]: it.triangles, [`flags.${MODULE_ID}.voxel.rev`]: it.rev ?? null,
+      [`flags.${MODULE_ID}.voxel.layoutHash`]: manifest.layoutHash });
+  }
+  if (updates.length) await scene.updateEmbeddedDocuments("Tile", updates);
+  if (gone.length) await scene.deleteEmbeddedDocuments("Tile", gone);
+  const fresh = [...want].filter((id) => !seen.has(id) && byId.has(id)).map((id) => voxelTileDoc(scene, manifest, byId.get(id), base, "chunks"));
+  if (fresh.length) await scene.createEmbeddedDocuments("Tile", fresh);
+  const prev = scene.getFlag(MODULE_ID, "voxelScene");
+  if (prev) await scene.update({ [`flags.${MODULE_ID}.voxelScene.layoutHash`]: manifest.layoutHash });
+  return updates.length + gone.length + fresh.length;
+}
+
 /**
  * Place a generated voxel scene: one Tile per merged chunk (default) or per hex. Replaces our earlier tiles only.
  * @returns {{placed: number, mode: string, triangles: number}}
@@ -61,22 +110,8 @@ export async function placeVoxelScene(scene, manifest, { mode = "chunks", base =
   }
   const old = voxelTiles(scene).map((x) => x.id);
   if (old.length) await scene.deleteEmbeddedDocuments("Tile", old);
-  const pxToUnits = g.distance / g.size;
   const items = mode === "tiles" ? manifest.tiles.filter((x) => x.glb) : manifest.chunks;
-  const docs = items.map((it) => {
-    const box = tileBox(it.bbox);
-    return {
-    // Foundry v14: a Tile's x, y is its anchor point (texture.anchorX/Y); 3D Canvas centres the model there too
-    ...box,
-    elevation: it.bbox.bottom * pxToUnits,
-    texture: { src: null, anchorX: 0.5, anchorY: 0.5 },
-    locked: true,
-    flags: {
-      [MODULE_ID]: { voxel: { mode, id: it.id ?? `${it.q},${it.r}`, layoutHash: manifest.layoutHash, triangles: it.triangles } },
-      [L3D]: { model3d: `${base}/${it.glb}`, depth: Math.round(it.bbox.depth), fillType: "stretch",
-        autoGround: false, autoCenter: false, collision: true, sight: false, castShadow: false },
-    },
-  }; });
+  const docs = items.map((it) => voxelTileDoc(scene, manifest, it, base, mode));
   const created = [];
   for (let i = 0; i < docs.length; i += 200) {
     created.push(...(await scene.createEmbeddedDocuments("Tile", docs.slice(i, i + 200))));

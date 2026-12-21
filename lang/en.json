@@ -130,6 +130,22 @@
       "Loading": "Loading the 3D models… {ready} of {total}",
       "Failed": "The voxel scene was not placed: {error}. Click « Build voxel scene » to try again.",
       "Partial": "The voxel tiles are placed, but only {ready} of {total} 3D models loaded in 2 minutes. Reload the page; if models are still missing, click « Build voxel scene » again."
+    },
+    "Building": {
+      "Describe": "Describe / rebuild (Claude generates the building)",
+      "DescribeTitle": "Describe {name}",
+      "DescribeHint": "Write what the building is, in plain words (« a two-storey timber house with a slate roof »). The voxel generator on this computer builds it and keeps the current version as the previous level.",
+      "Restore": "Restore level {level}",
+      "RestoreTitle": "Restore {name}",
+      "RestoreAsk": "Go back from level {from} to level {to} of {name}? Level {from} is kept and can be described again.",
+      "NoPrevious": "{name} has no previous level to restore.",
+      "Busy": "A request for this building is already running: wait for its result.",
+      "Queued": "{name}: request sent to the voxel generator on this computer.",
+      "Generating": "{name}: generating the building…",
+      "Placing": "{name}: building checked, placing the new voxels…",
+      "Done": "{name}: level {level} built in {s} s.",
+      "Unchanged": "{name}: Claude gave the building it already has; level {level} stays.",
+      "Failed": "{name}: not built ({error}). The previous building stays."
     }
   }
 }
