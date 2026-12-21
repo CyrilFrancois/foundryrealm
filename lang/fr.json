@@ -125,7 +125,10 @@
       "GridMismatch": "La grille de la scène ({scene}) diffère de celle des tuiles générées ({tiles}).",
       "NonePlaced": "Cette scène n'a pas de tuiles voxel.",
       "RemoveConfirm": "Retirer les {n} maillages voxel ? La carte 2D du village reste.",
-      "Removed": "{n} maillages voxel retirés."
+      "Removed": "{n} maillages voxel retirés.",
+      "Placing": "Placement des maillages voxel…",
+      "Loading": "Chargement des modèles 3D… {ready} sur {total}",
+      "Failed": "La scène voxel n'a pas été placée : {error}. Cliquez sur « Construire la scène voxel » pour réessayer."
     }
   }
 }

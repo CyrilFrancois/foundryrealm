@@ -125,7 +125,10 @@
       "GridMismatch": "The scene's grid ({scene}) differs from the grid the tiles were generated on ({tiles}).",
       "NonePlaced": "This scene has no voxel tiles.",
       "RemoveConfirm": "Remove the {n} voxel meshes? The 2D village map stays.",
-      "Removed": "{n} voxel meshes removed."
+      "Removed": "{n} voxel meshes removed.",
+      "Placing": "Placing the voxel meshes…",
+      "Loading": "Loading the 3D models… {ready} of {total}",
+      "Failed": "The voxel scene was not placed: {error}. Click « Build voxel scene » to try again."
     }
   }
 }

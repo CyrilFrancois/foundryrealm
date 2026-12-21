@@ -51,7 +51,7 @@ export const voxelTiles = (scene) => scene.tiles.filter((x) => x.getFlag(MODULE_
  * Place a generated voxel scene: one Tile per merged chunk (default) or per hex. Replaces our earlier tiles only.
  * @returns {{placed: number, mode: string, triangles: number}}
  */
-export async function placeVoxelScene(scene, manifest, { mode = "chunks", base = voxelDir(scene) } = {}) {
+export async function placeVoxelScene(scene, manifest, { mode = "chunks", base = voxelDir(scene), onProgress } = {}) {
   if (!game.user.isGM) throw new Error("GM only");
   const g = scene.grid;
   const want = String(manifest.grid.type).toLowerCase();
@@ -78,7 +78,10 @@ export async function placeVoxelScene(scene, manifest, { mode = "chunks", base =
     },
   }; });
   const created = [];
-  for (let i = 0; i < docs.length; i += 200) created.push(...(await scene.createEmbeddedDocuments("Tile", docs.slice(i, i + 200))));
+  for (let i = 0; i < docs.length; i += 200) {
+    created.push(...(await scene.createEmbeddedDocuments("Tile", docs.slice(i, i + 200))));
+    onProgress?.(created.length / docs.length);
+  }
   // the 3D view's own setting is remembered the first time, so « Remove » gives the GM back what they had
   const prev = scene.getFlag(MODULE_ID, "voxelScene");
   const prevAuto3d = prev ? prev.prevAuto3d : (scene.getFlag(L3D, "auto3d") ?? false);
@@ -115,9 +118,26 @@ export async function buildVoxelSceneDialog() {
       content: `<p>${t("Stale")}</p><pre style="user-select:all">${esc(cmd)}</pre><p>${t("PlaceAnyway")}</p>` });
     if (!go) return;
   }
-  const r = await placeVoxelScene(scene, manifest);
-  ui.notifications.info(t("Placed", { n: r.placed, tris: r.triangles.toLocaleString() }));
-  return r;
+  // the GM waits while the Tiles are written and 3D Canvas loads the models: a progress line says what is happening
+  const note = ui.notifications.info(t("Placing"), { progress: true });
+  try {
+    const r = await placeVoxelScene(scene, manifest, { onProgress: (f) => note.update({ pct: 0.5 * f, message: t("Placing") }) });
+    const L = game.Levels3DPreview;
+    if (L?._active) {
+      const ids = voxelTiles(scene).map((x) => x.id);
+      for (let i = 0; i < 240; i++) { // up to 2 min
+        const ready = ids.filter((id) => L.tiles?.[id]?.mesh).length;
+        note.update({ pct: 0.5 + 0.5 * (ready / (ids.length || 1)), message: t("Loading", { ready, total: ids.length }) });
+        if (ready === ids.length) break;
+        await new Promise((res) => setTimeout(res, 500));
+      }
+    }
+    note.update({ pct: 1, message: t("Placed", { n: r.placed, tris: r.triangles.toLocaleString() }) });
+    return r;
+  } catch (e) {
+    note.update({ pct: 1, message: t("Failed", { error: e.message }) });
+    throw e;
+  }
 }
 
 /** GM tool: remove the voxel tiles (the 2D layout map stays). */
