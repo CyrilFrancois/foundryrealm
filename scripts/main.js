@@ -15,6 +15,8 @@
 import { registerVillage, getVillage, validateVillage, setVillageMap, getEstablishments, getHex, establishmentAt,
   createEstablishment, updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown,
   hexAtPoint, hexCenter, painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS } from "./village.js";
+import { registerVoxel, readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox } from "./voxel.js";
+import { layoutHash } from "./voxel-hash.js";
 
 const MODULE_ID = "foundryrealm";
 const PIN_TOOL = "foundryrealm-pin";
@@ -352,6 +354,7 @@ function onCanvasPointerDown(event) {
 /* ---------------------------------------- Hooks ---------------------------------------- */
 
 registerVillage(); // phase 2: the village layer, its scene controls and hooks (village.js)
+registerVoxel(); // phase 3: « Build voxel scene » in the village tools, after them (voxel.js)
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "realmSceneId", { scope: "world", config: false, type: String, default: "" });
@@ -437,6 +440,8 @@ Hooks.once("ready", () => {
     // Phase 2 (0.2.0): village hex maps (village.js).
     setVillageMap, getVillage, validateVillage, getEstablishments, getHex, establishmentAt, createEstablishment,
     updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown, hexAtPoint, hexCenter,
-    painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS };
+    painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS,
+    // Phase 3 (0.3.0): voxel scenes through 3D Canvas (voxel.js).
+    readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, layoutHash };
   console.log(`${MODULE_ID} | ready | user ${game.user.name} | GM ${game.user.isGM}`);
 });

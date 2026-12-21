@@ -110,6 +110,22 @@
         "MaskSize": "The mask is {w}×{h}; the map is {sw}×{sh}. A mask must have the map's proportions.",
         "Export": "Layout export failed: {msg}"
       }
+    },
+    "Voxel": {
+      "Title": "Voxel scene",
+      "Tool": {
+        "Build": "Build voxel scene (3D Canvas)",
+        "Remove": "Remove voxel scene"
+      },
+      "No3DCanvas": "3D Canvas (levels-3d-preview) is not active in this world: the village stays in 2D.",
+      "NoTiles": "No voxel tiles have been generated for this scene on this computer yet. Generate them from the FoundryRealm folder (Git Bash), then click again:",
+      "Stale": "The village layout changed after these voxel tiles were generated. Generate them again from the FoundryRealm folder (Git Bash):",
+      "PlaceAnyway": "Place the older tiles anyway?",
+      "Placed": "Voxel scene placed: {n} meshes, {tris} triangles. Open the 3D view with 3D Canvas.",
+      "GridMismatch": "The scene's grid ({scene}) differs from the grid the tiles were generated on ({tiles}).",
+      "NonePlaced": "This scene has no voxel tiles.",
+      "RemoveConfirm": "Remove the {n} voxel meshes? The 2D village map stays.",
+      "Removed": "{n} voxel meshes removed."
     }
   }
 }

@@ -4,8 +4,10 @@ A Foundry VTT v14 module for a Pathfinder 2e campaign: a realm map with pins tha
 villages), and, in later versions, villages as hex maps whose establishments the players upgrade with the GM's
 approval.
 
-**State: 0.2.0, phase 2 (village hex maps: layout layer) on top of phase 1 (realm map and pins).** Foundry 14 (verified 14.371). Core Foundry only: no other module and
-no system API needed (made for pf2e, works with any system); uses libWrapper when it is installed, never requires it. English and French. No map, scene or picture is shipped:
+**State: 0.3.0 on main, not released (the latest release is 0.1.1): phase 3 (a voxel scene of a village, through 3D
+Canvas) on top of phase 2 (village hex maps: layout layer) and phase 1 (realm map and pins).** Foundry 14 (verified 14.371). Core Foundry only for phases 1 and 2: no other module and
+no system API needed (made for pf2e, works with any system); uses libWrapper when it is installed, never requires it.
+The voxel scene (phase 3) is shown by 3D Canvas (`levels-3d-preview`) when the GM has it; without it, the village stays the 2D map. English and French. No map, scene or picture is shipped:
 the GM builds the scenes from his own images.
 
 ## Install
@@ -108,6 +110,17 @@ that first double-click as two slow single clicks. The module times a double-cli
 clock, so the first double-click opens the place like any other (0.1.1). Core's own map notes keep core's behaviour. Scripts can use `game.modules.get("foundryrealm").api`: `setRealmMap(src)`,
 `getRealmScene()`, `createPin({name, x, y, img, visible})`, `getPins(scene)`, `renamePin(note, name)`,
 `setPinVisible(note, visible)`, `isPinVisible(note)`, `deletePin(note, {deleteScene})`, `openPin(note)`.
+
+## Voxel scenes (0.3.0, not released)
+The village tools gain **Build voxel scene** (cubes icon) and **Remove voxel scene**, for the GM on a village scene.
+« Build » reads the meshes generated for this scene on the GM's own computer, in `Data/foundryrealm-voxel/<scene id>/`
+(`manifest.json` and `.glb` files), and places one Tile per mesh with 3D Canvas's model flags; the 2D map stays
+underneath and the Tiles have no 2D image. The meshes are not made by the module: in this version they come from a
+local generator kept outside this repository, so the tool works only where that generator has been run (no tiles →
+the dialog says so; tiles from an older layout → it says so and asks before placing them). « Remove » deletes only
+these Tiles and gives back the scene's 3D setting as it was.
+API (GM): `readVoxelManifest(scene)`, `voxelFreshness(layout, manifest)`, `placeVoxelScene(scene, manifest, {mode, base})`,
+`removeVoxelScene(scene)`, `voxelTiles(scene)`, `tileBox(bbox)`, `layoutHash(layout)`.
 
 Village API (0.2.0), for later phases and scripts:
 - read: `getEstablishments(scene)`, `getHex(scene, q, r)` → `{q, r, i, j, x, y, terrain, confidence, elevation,

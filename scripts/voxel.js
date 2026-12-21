@@ -1,0 +1,143 @@
+// FoundryRealm phase 3 (0.3.0): the voxel scene of a village, rendered by 3D Canvas (levels-3d-preview).
+//
+// The GM tool « Build voxel scene » reads the village's layout (phase 2), finds the voxel tiles generated for it on
+// this computer (Data/foundryrealm-voxel/<scene id>/manifest.json, written by FoundryRealm/voxel/foundry/sync.mjs) and
+// places each mesh as a Tile carrying 3D Canvas's model flags. The 2D layout map stays underneath: without 3D Canvas,
+// or for a client with 3D off, the scene is the phase 2 map, unchanged (the tiles have no 2D image).
+//
+// 3D Canvas reads flags["levels-3d-preview"].model3d and, with fillType « stretch », scales the model's bounding box to
+// the Tile's width × height and to flags.depth, placed at the Tile's elevation (levels-3d-preview 10.6.10,
+// scripts/entities/tile3d.js, read 2026-12-16; its code has no licence: we set its documented flags, we copy nothing).
+// Each generated mesh carries its exact box in the manifest. A Tile's box is in whole pixels (v14 schema), so each
+// edge is rounded to an even pixel: two meshes that share an edge round it to the same pixel (no seam, no overlap),
+// the width stays even so the centre (the anchor) is a whole pixel, and the scale is within 2 px of 1.
+
+import { layoutHash } from "./voxel-hash.js";
+import { buildLayout, getVillage } from "./village.js";
+
+const MODULE_ID = "foundryrealm";
+const L3D = "levels-3d-preview";
+const t = (k, data) => (data ? game.i18n.format(`FOUNDRYREALM.Voxel.${k}`, data) : game.i18n.localize(`FOUNDRYREALM.Voxel.${k}`));
+
+export const voxelDir = (scene) => `foundryrealm-voxel/${scene.id}`;
+
+/** The generated scene's manifest, or null when none was generated for this scene. */
+export async function readVoxelManifest(scene) {
+  const res = await fetch(`${voxelDir(scene)}/manifest.json`, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`manifest: HTTP ${res.status}`);
+  const m = await res.json();
+  if (m.format !== "foundryrealm.voxel-scene") throw new Error("manifest: not a FoundryRealm voxel scene");
+  return m;
+}
+
+/** Is this manifest generated for this scene's current layout? { fresh, current, generated } */
+export function voxelFreshness(layout, manifest) {
+  const current = layoutHash(layout);
+  return { fresh: manifest?.layoutHash === current, current, generated: manifest?.layoutHash ?? null };
+}
+
+/** The voxel tiles placed on a scene (ours only). */
+/** A mesh box (canvas px, fractional) → the Tile's whole-pixel box: even edges, centre anchor. */
+export function tileBox(b) {
+  const even = (v) => 2 * Math.round(v / 2);
+  const x0 = even(b.x), x1 = even(b.x + b.width), y0 = even(b.y), y1 = even(b.y + b.height);
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, width: x1 - x0, height: y1 - y0 };
+}
+
+export const voxelTiles = (scene) => scene.tiles.filter((x) => x.getFlag(MODULE_ID, "voxel"));
+
+/**
+ * Place a generated voxel scene: one Tile per merged chunk (default) or per hex. Replaces our earlier tiles only.
+ * @returns {{placed: number, mode: string, triangles: number}}
+ */
+export async function placeVoxelScene(scene, manifest, { mode = "chunks", base = voxelDir(scene) } = {}) {
+  if (!game.user.isGM) throw new Error("GM only");
+  const g = scene.grid;
+  const want = String(manifest.grid.type).toLowerCase();
+  const typeName = Object.entries(CONST.GRID_TYPES).find(([, n]) => n === g.type)?.[0]?.toLowerCase();
+  if (!(want === typeName || Number(want) === g.type) || g.size !== manifest.grid.size) {
+    throw new Error(t("GridMismatch", { scene: `${typeName} ${g.size}`, tiles: `${manifest.grid.type} ${manifest.grid.size}` }));
+  }
+  const old = voxelTiles(scene).map((x) => x.id);
+  if (old.length) await scene.deleteEmbeddedDocuments("Tile", old);
+  const pxToUnits = g.distance / g.size;
+  const items = mode === "tiles" ? manifest.tiles.filter((x) => x.glb) : manifest.chunks;
+  const docs = items.map((it) => {
+    const box = tileBox(it.bbox);
+    return {
+    // Foundry v14: a Tile's x, y is its anchor point (texture.anchorX/Y); 3D Canvas centres the model there too
+    ...box,
+    elevation: it.bbox.bottom * pxToUnits,
+    texture: { src: null, anchorX: 0.5, anchorY: 0.5 },
+    locked: true,
+    flags: {
+      [MODULE_ID]: { voxel: { mode, id: it.id ?? `${it.q},${it.r}`, layoutHash: manifest.layoutHash, triangles: it.triangles } },
+      [L3D]: { model3d: `${base}/${it.glb}`, depth: Math.round(it.bbox.depth), fillType: "stretch",
+        autoGround: false, autoCenter: false, collision: true, sight: false, castShadow: false },
+    },
+  }; });
+  const created = [];
+  for (let i = 0; i < docs.length; i += 200) created.push(...(await scene.createEmbeddedDocuments("Tile", docs.slice(i, i + 200))));
+  // the 3D view's own setting is remembered the first time, so « Remove » gives the GM back what they had
+  const prev = scene.getFlag(MODULE_ID, "voxelScene");
+  const prevAuto3d = prev ? prev.prevAuto3d : (scene.getFlag(L3D, "auto3d") ?? false);
+  await scene.update({ [`flags.${L3D}.auto3d`]: true,
+    [`flags.${MODULE_ID}.voxelScene`]: { mode, layoutHash: manifest.layoutHash, placedAt: Date.now(), prevAuto3d } });
+  return { placed: created.length, mode, triangles: items.reduce((s, it) => s + (it.triangles ?? 0), 0) };
+}
+
+/** Remove our voxel tiles; the 2D layout map stays. */
+export async function removeVoxelScene(scene) {
+  const ids = voxelTiles(scene).map((x) => x.id);
+  if (ids.length) await scene.deleteEmbeddedDocuments("Tile", ids);
+  const prevAuto3d = scene.getFlag(MODULE_ID, "voxelScene")?.prevAuto3d ?? false;
+  await scene.update({ [`flags.${L3D}.auto3d`]: prevAuto3d,
+    [`flags.${MODULE_ID}.voxelScene`]: new foundry.data.operators.ForcedDeletion() });
+  return ids.length;
+}
+
+/** GM tool: « Build voxel scene » on the current village scene. */
+export async function buildVoxelSceneDialog() {
+  const scene = canvas.scene;
+  if (!game.modules.get(L3D)?.active) return ui.notifications.warn(t("No3DCanvas"));
+  const layout = buildLayout(scene); // throws when the scene is not a village (phase 2 message)
+  const manifest = await readVoxelManifest(scene);
+  const cmd = `node voxel/foundry/sync.mjs --scene "${scene.id}"`;
+  const esc = foundry.utils.escapeHTML ?? ((s) => s);
+  if (!manifest) {
+    return foundry.applications.api.DialogV2.prompt({ window: { title: t("Title") },
+      content: `<p>${t("NoTiles")}</p><pre style="user-select:all">${esc(cmd)}</pre>` });
+  }
+  const f = voxelFreshness(layout, manifest);
+  if (!f.fresh) {
+    const go = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Title") },
+      content: `<p>${t("Stale")}</p><pre style="user-select:all">${esc(cmd)}</pre><p>${t("PlaceAnyway")}</p>` });
+    if (!go) return;
+  }
+  const r = await placeVoxelScene(scene, manifest);
+  ui.notifications.info(t("Placed", { n: r.placed, tris: r.triangles.toLocaleString() }));
+  return r;
+}
+
+/** GM tool: remove the voxel tiles (the 2D layout map stays). */
+export async function removeVoxelSceneDialog() {
+  const scene = canvas.scene;
+  const n = voxelTiles(scene).length;
+  if (!n) return ui.notifications.info(t("NonePlaced"));
+  const go = await foundry.applications.api.DialogV2.confirm({ window: { title: t("Title") }, content: `<p>${t("RemoveConfirm", { n })}</p>` });
+  if (go) ui.notifications.info(t("Removed", { n: await removeVoxelScene(scene) }));
+}
+
+/** Adds « Build voxel scene » and « Remove voxel scene » to the village tool group (registered after village.js). */
+export function registerVoxel() {
+  Hooks.on("getSceneControlButtons", (controls) => {
+    const group = controls[MODULE_ID];
+    if (!game.user.isGM || !group?.tools || !getVillage(canvas?.scene)) return;
+    const run = (fn) => () => fn().catch((e) => ui.notifications.error(e.message));
+    group.tools.buildVoxel = { name: "buildVoxel", order: 9, title: "FOUNDRYREALM.Voxel.Tool.Build", icon: "fa-solid fa-cubes",
+      button: true, onChange: run(() => buildVoxelSceneDialog()) };
+    group.tools.removeVoxel = { name: "removeVoxel", order: 10, title: "FOUNDRYREALM.Voxel.Tool.Remove", icon: "fa-solid fa-cube",
+      button: true, onChange: run(() => removeVoxelSceneDialog()) };
+  });
+}

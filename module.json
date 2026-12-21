@@ -1,8 +1,8 @@
 {
   "id": "foundryrealm",
   "title": "FoundryRealm",
-  "description": "Realm map with GM pins that create and open linked scenes (phase 1); village hex maps where the GM paints establishments as hex footprints and sets terrain and elevation per hex (phase 2); upgradable establishments to come. Built for a Pathfinder 2e campaign; uses only core Foundry.",
-  "version": "0.2.0",
+  "description": "Realm map with GM pins that create and open linked scenes (phase 1); village hex maps where the GM paints establishments as hex footprints and sets terrain and elevation per hex (phase 2); a voxel scene of a village, generated on the GM's computer and shown through 3D Canvas when it is installed, the 2D map staying underneath (phase 3); upgradable establishments to come. Built for a Pathfinder 2e campaign; uses only core Foundry.",
+  "version": "0.3.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371"
