@@ -119,6 +119,9 @@ underneath and the Tiles have no 2D image. The meshes are not made by the module
 local generator kept outside this repository, so the tool works only where that generator has been run (no tiles →
 the dialog says so; tiles from an older layout → it says so and asks before placing them). « Remove » deletes only
 these Tiles and gives back the scene's 3D setting as it was.
+**Frame rate.** On integrated graphics, set 3D Canvas's render resolution to 0.5 (3D Canvas settings, « Resolution
+Multiplier »): on a PC with an integrated AMD Radeon the whole village ran at 23–28 fps at full resolution and
+45–56 fps at 0.5, the same as the map alone. With a stronger graphics chip, keep full resolution.
 API (GM): `readVoxelManifest(scene)`, `voxelFreshness(layout, manifest)`, `placeVoxelScene(scene, manifest, {mode, base})`,
 `removeVoxelScene(scene)`, `voxelTiles(scene)`, `tileBox(bbox)`, `layoutHash(layout)`.
 
