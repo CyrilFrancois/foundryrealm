@@ -129,6 +129,10 @@ export async function buildVoxelSceneDialog() {
         const ready = ids.filter((id) => L.tiles?.[id]?.mesh).length;
         note.update({ pct: 0.5 + 0.5 * (ready / (ids.length || 1)), message: t("Loading", { ready, total: ids.length }) });
         if (ready === ids.length) break;
+        if (i === 239) { // 2 min and some models still missing: say so, never « placed »
+          note.update({ pct: 1, message: t("Partial", { ready, total: ids.length }) });
+          return r;
+        }
         await new Promise((res) => setTimeout(res, 500));
       }
     }

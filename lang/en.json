@@ -128,7 +128,8 @@
       "Removed": "{n} voxel meshes removed.",
       "Placing": "Placing the voxel meshes…",
       "Loading": "Loading the 3D models… {ready} of {total}",
-      "Failed": "The voxel scene was not placed: {error}. Click « Build voxel scene » to try again."
+      "Failed": "The voxel scene was not placed: {error}. Click « Build voxel scene » to try again.",
+      "Partial": "The voxel tiles are placed, but only {ready} of {total} 3D models loaded in 2 minutes. Reload the page; if models are still missing, click « Build voxel scene » again."
     }
   }
 }

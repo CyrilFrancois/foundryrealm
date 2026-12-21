@@ -128,7 +128,8 @@
       "Removed": "{n} maillages voxel retirés.",
       "Placing": "Placement des maillages voxel…",
       "Loading": "Chargement des modèles 3D… {ready} sur {total}",
-      "Failed": "La scène voxel n'a pas été placée : {error}. Cliquez sur « Construire la scène voxel » pour réessayer."
+      "Failed": "La scène voxel n'a pas été placée : {error}. Cliquez sur « Construire la scène voxel » pour réessayer.",
+      "Partial": "Les tuiles voxel sont placées, mais seuls {ready} modèles 3D sur {total} ont chargé en 2 minutes. Rechargez la page ; s'il en manque encore, cliquez à nouveau sur « Construire la scène voxel »."
     }
   }
 }

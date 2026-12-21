@@ -32,6 +32,6 @@
   "license": "LICENSE",
   "url": "https://github.com/CyrilFrancois/foundryrealm",
   "manifest": "https://github.com/CyrilFrancois/foundryrealm/releases/latest/download/module.json",
-  "download": "https://github.com/CyrilFrancois/foundryrealm/releases/download/v0.2.0/module.zip",
+  "download": "https://github.com/CyrilFrancois/foundryrealm/releases/download/v0.3.0/module.zip",
   "bugs": "https://github.com/CyrilFrancois/foundryrealm/issues"
 }
