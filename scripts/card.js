@@ -12,7 +12,7 @@
 // meshes (3D Canvas's own THREE, its camera; no core method wrapped); the hit point is the canvas point (x, z × 1000).
 
 import { getVillage, hexAtPoint, establishmentAt, updateEstablishment } from "./village.js";
-import { describeBuildingDialog, restoreBuildingDialog } from "./building.js";
+import { describeBuildingDialog, pasteBuildingDialog, restoreBuildingDialog } from "./building.js";
 
 const MODULE_ID = "foundryrealm";
 const t = (k, data) => (data ? game.i18n.format(`FOUNDRYREALM.Card.${k}`, data) : game.i18n.localize(`FOUNDRYREALM.Card.${k}`));
@@ -79,6 +79,7 @@ export async function buildingCard(scene, e) {
     ${links ? `<p>${links}</p>` : `<p class="hint">${t("NoJournal")}</p>`}
     ${gm ? `<hr><div class="form-group"><label>${t("LinkJournal")}</label><select name="journal"><option value="">${t("None")}</option>${journals}</select></div>
       <p><button type="button" data-act="describe"><i class="fa-solid fa-wand-magic-sparkles"></i> ${game.i18n.localize("FOUNDRYREALM.Building.Describe")}</button>
+      <button type="button" data-act="paste"><i class="fa-solid fa-paste"></i> ${game.i18n.localize("FOUNDRYREALM.Building.Paste")}</button>
       ${d.previous ? `<button type="button" data-act="restore"><i class="fa-solid fa-clock-rotate-left"></i> ${game.i18n.format("FOUNDRYREALM.Building.Restore", { level: d.level - 1 })}</button>` : ""}</p>` : ""}
   </section>`;
   const { DialogV2 } = foundry.applications.api;
@@ -92,6 +93,7 @@ export async function buildingCard(scene, e) {
     catch (err) { ui.notifications.warn(err.message); }
   });
   root.querySelector("button[data-act=describe]")?.addEventListener("click", async () => { await dlg.close(); await describeBuildingDialog(scene, e); });
+  root.querySelector("button[data-act=paste]")?.addEventListener("click", async () => { await dlg.close(); await pasteBuildingDialog(scene, e); });
   root.querySelector("button[data-act=restore]")?.addEventListener("click", async () => { await dlg.close(); await restoreBuildingDialog(scene, e); });
   return dlg;
 }

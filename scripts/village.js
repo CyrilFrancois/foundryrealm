@@ -16,7 +16,7 @@
 // HexagonalGrid#getOffset/offsetToCube/cubeToOffset/getVertices/getCenterPoint, CONFIG.Canvas.layers,
 // InteractionLayer#_onClickLeft, the getSceneControlButtons and updateScene hooks.
 
-import { describeBuildingDialog, restoreBuildingDialog } from "./building.js";
+import { describeBuildingDialog, pasteBuildingDialog, restoreBuildingDialog } from "./building.js";
 
 export const MODULE_ID = "foundryrealm";
 export const SCHEMA = 1;
@@ -983,6 +983,7 @@ export async function establishmentsDialog(scene = canvas.scene) {
         <button type="button" data-act="rename" title="${t("Village.Manage.Rename")}"><i class="fa-solid fa-pen"></i></button>
         <button type="button" data-act="rotate" title="${t("Village.Manage.Rotate")}"><i class="fa-solid fa-rotate-right"></i></button>
         <button type="button" data-act="describe" title="${t("Building.Describe")}"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        <button type="button" data-act="paste" title="${t("Building.Paste")}"><i class="fa-solid fa-paste"></i></button>
         ${e.level > 1 ? `<button type="button" data-act="restore" title="${t("Building.Restore", { level: e.level - 1 })}"><i class="fa-solid fa-clock-rotate-left"></i></button>` : ""}
         <button type="button" data-act="delete" title="${t("Village.Manage.Delete")}"><i class="fa-solid fa-trash"></i></button>
       </td></tr>`).join("");
@@ -1025,6 +1026,8 @@ export async function establishmentsDialog(scene = canvas.scene) {
         await updateEstablishment(scene, id, { rotation: e.rotation + 1 });
       } else if (act === "describe") {
         await describeBuildingDialog(scene, e);
+      } else if (act === "paste") {
+        await pasteBuildingDialog(scene, e);
       } else if (act === "restore") {
         await restoreBuildingDialog(scene, e);
       } else if (act === "delete") {
