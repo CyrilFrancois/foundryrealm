@@ -1,0 +1,27 @@
+/* FoundryRealm phase 5d: the GM's editor panel and the Scenes sidebar buttons. */
+#foundryrealm-panel { --fr-gm-tile: #e0893b; }
+#foundryrealm-panel .window-content { padding: 0; overflow: hidden; }
+#foundryrealm-panel .fr-panel { display: flex; flex-direction: column; height: 100%; }
+#foundryrealm-panel .fr-tabs, #foundryrealm-panel .fr-scales, #foundryrealm-panel .fr-cats { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 4px 8px; border-bottom: 1px solid var(--color-border, #555); }
+#foundryrealm-panel .fr-tab, #foundryrealm-panel .fr-scale, #foundryrealm-panel .fr-cat { cursor: pointer; opacity: .7; font-size: var(--font-size-12, 12px); }
+#foundryrealm-panel .fr-tab { font-size: var(--font-size-14, 14px); }
+#foundryrealm-panel .active { opacity: 1; font-weight: bold; text-decoration: underline; }
+#foundryrealm-panel .fr-body { flex: 1; overflow-y: auto; padding: 6px 8px; }
+#foundryrealm-panel .fr-search { width: 100%; margin: 4px 0; }
+#foundryrealm-panel .fr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+#foundryrealm-panel .fr-libcard { margin: 0; padding: 3px; border: 2px solid transparent; border-radius: 4px; cursor: grab; background: rgba(0,0,0,.25); }
+#foundryrealm-panel .fr-libcard[hidden] { display: none; }
+#foundryrealm-panel .fr-libcard.armed { border-color: #ffd27a; }
+#foundryrealm-panel .fr-libcard.fr-gm, #foundryrealm-panel .fr-card.fr-gm { border-color: var(--fr-gm-tile); }
+#foundryrealm-panel .fr-libcard img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 0; display: block; }
+#foundryrealm-panel .fr-libcard figcaption { font-size: 11px; text-align: center; line-height: 1.2; }
+#foundryrealm-panel .fr-card img { width: 128px; height: 128px; float: right; margin: 0 0 4px 6px; border: 0; }
+#foundryrealm-panel .fr-meta, #foundryrealm-panel .hint { font-size: 11px; opacity: .8; }
+#foundryrealm-panel .fr-buttons { display: flex; gap: 6px; margin-top: 6px; clear: both; }
+#foundryrealm-panel .fr-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+#foundryrealm-panel .fr-grid dd { margin: 0; }
+#foundryrealm-panel .fr-status { font-size: 11px; padding: 4px 8px; border-top: 1px solid var(--color-border, #555); }
+#foundryrealm-panel .fr-bad { color: #ff7b6b; }
+#foundryrealm-panel .fr-empty { opacity: .8; padding: 8px; }
+.foundryrealm-scene-actions { margin-top: 4px; }
+.foundryrealm-create .fr-sides input { width: 3.5em; }

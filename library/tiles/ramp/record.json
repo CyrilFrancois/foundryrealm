@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "ramp",
+ "scale": "local",
+ "category": "roads",
+ "name": "ramp",
+ "description": "A dirt ramp up a slope.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "ramp",
+   "elevation": 1,
+   "ring": [
+    "road",
+    "grass",
+    "grass",
+    "road",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    2,
+    1,
+    1,
+    0,
+    1,
+    1
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

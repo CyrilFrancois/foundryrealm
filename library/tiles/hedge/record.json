@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "hedge",
+ "scale": "local",
+ "category": "trees",
+ "name": "hedge",
+ "description": "A thick hedge in a straight row across the tile.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

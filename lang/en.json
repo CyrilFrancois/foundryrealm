@@ -193,6 +193,92 @@
       "Linked": "Journal link saved.",
       "Missing": "That journal no longer exists.",
       "NoAccess": "You cannot see that journal."
+    },
+    "Realm": {
+      "Panel": {
+        "Title": "FoundryRealm editor",
+        "NotRealm": "This scene is not a FoundryRealm scene.",
+        "Tab": {
+          "tile": "Tile",
+          "library": "Library",
+          "grid": "Grid"
+        },
+        "Armed": "Click a cell to place « {name} » (click the card again to stop).",
+        "LastOk": "Built in {ms} ms, {n} hexes uploaded; edges {edges}, mismatched {bad}.",
+        "Keys": "R turns the selected cell · Delete clears it · Ctrl+Z undoes · drag a card onto a cell, or click a card then cells.",
+        "NoSelection": "Click a cell of the scene to see its tile.",
+        "Cell": "Cell",
+        "Rotation": "rotation",
+        "Movement": "Movement",
+        "Elevation": "Elevation",
+        "Note": "Note",
+        "Behaviour": "Behaviour",
+        "BehaviourLater": "Shown only: behaviours act in a later phase.",
+        "Rotate": "Rotate",
+        "Remove": "Clear",
+        "All": "All",
+        "Search": "Search the library…",
+        "Cells": "Cells",
+        "Undo": "Undo steps",
+        "Export": "Export",
+        "Rebuild": "Rebuild every hex"
+      },
+      "Movement": {
+        "open": "open",
+        "difficult": "difficult terrain",
+        "blocked": "blocked",
+        "swim": "swim",
+        "climb": "climb"
+      },
+      "Scale": {
+        "local": "Local (10 ft hexes)",
+        "realm": "Realm (6 mile hexes)"
+      },
+      "Create": {
+        "Title": "Create a FoundryRealm scene",
+        "Name": "Name",
+        "Shape": "Shape",
+        "Hexagon": "Hexagon",
+        "Image": "Grid over an image",
+        "Sides": "Sides",
+        "Count": "{n} cells.",
+        "ImageFile": "Image path",
+        "HexSize": "Hex size (px)",
+        "Scale": "Scale",
+        "Button": "Create"
+      },
+      "Import": {
+        "Title": "Import a FoundryRealm scene",
+        "File": "Scene file (.json)",
+        "Hint": "A file written by « Export » in the editor's Grid tab.",
+        "Button": "Import"
+      },
+      "Sidebar": {
+        "Create": "Create FoundryRealm scene",
+        "Import": "Import FoundryRealm scene"
+      },
+      "Key": {
+        "Rotate": "FoundryRealm: turn the selected cell",
+        "Remove": "FoundryRealm: clear the selected cell",
+        "Undo": "FoundryRealm: undo the last change",
+        "Disarm": "FoundryRealm: stop placing the picked tile"
+      },
+      "DefaultName": "FoundryRealm scene",
+      "Building": "Building the scene's voxels…",
+      "Created": "« {name} » created: {n} cells.",
+      "Imported": "« {name} » imported.",
+      "Refused": "Change refused: it would leave {n} mismatched edge(s) ({what}). The scene keeps its previous state.",
+      "NothingToUndo": "Nothing to undo.",
+      "DifficultRegion": "FoundryRealm: difficult terrain",
+      "Error": {
+        "GMOnly": "Only a GM can change a FoundryRealm scene.",
+        "NotRealm": "This scene is not a FoundryRealm scene.",
+        "NoTile": "No tile « {id} » in the library.",
+        "Library": "The tile library could not be read (HTTP {status}).",
+        "Building": "The building file of « {name} » could not be read (HTTP {status}).",
+        "Upload": "Upload of {name} failed.",
+        "Image": "The image {src} could not be read."
+      }
     }
   }
 }

@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "longhouse",
+ "scale": "local",
+ "category": "homes",
+ "name": "longhouse",
+ "description": "A long timber hall with a steep thatched roof and a door in the middle of the long side.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 2,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

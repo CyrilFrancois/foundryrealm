@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-coast",
+ "scale": "realm",
+ "category": "realm-water",
+ "name": "coast",
+ "description": "A sandy coast along the sea.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "coast",
+   "elevation": 0,
+   "ring": [
+    "sea",
+    "sea",
+    "sea",
+    "coast",
+    "plains",
+    "coast"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

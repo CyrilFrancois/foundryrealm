@@ -1,0 +1,60 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "courthouse",
+ "description": "A two-storey stone courthouse with a slate hip roof and a porch.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 2,
+   "storeyFt": 11,
+   "thickness": "thick",
+   "trim": "stone"
+  },
+  "floors": [
+   {
+    "name": "court hall"
+   },
+   {
+    "name": "council chamber"
+   }
+  ],
+  "roof": {
+   "shape": "hip",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 8,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "regular",
+   "walls": "all"
+  },
+  "stairs": {
+   "kind": "inside",
+   "edge": 0
+  },
+  "porch": {
+   "edge": 8,
+   "roofMaterial": "slate"
+  }
+ }
+}

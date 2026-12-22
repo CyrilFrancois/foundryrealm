@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "warehouse",
+ "scale": "local",
+ "category": "civic",
+ "name": "warehouse",
+ "description": "A long two-storey timber warehouse with a wide door and a shingle roof.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 2,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

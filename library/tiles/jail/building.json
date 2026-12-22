@@ -1,0 +1,47 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "jail",
+ "description": "A small stone jail with narrow barred windows and a slate roof.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 1,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "cells"
+   }
+  ],
+  "roof": {
+   "shape": "hip",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 0,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "metal"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "sides"
+  }
+ }
+}

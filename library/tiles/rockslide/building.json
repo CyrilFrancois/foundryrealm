@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "rockslide",
+ "description": "A spill of rocks and boulders.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..RR.R..",
+     ".RRRR.RR",
+     "RRRRRR.R",
+     ".RRRRRR.",
+     "RR.RRRRR",
+     ".RRR.RR.",
+     "..RR.R..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "..RR....",
+     "..RRR..R",
+     "..RRR.R.",
+     ".....RR.",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "..RR....",
+     "..R.....",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

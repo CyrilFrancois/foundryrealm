@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "birch",
+ "scale": "local",
+ "category": "trees",
+ "name": "birch",
+ "description": "A slender birch with a pale trunk and a light, small crown.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

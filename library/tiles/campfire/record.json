@@ -1,0 +1,33 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "campfire",
+ "scale": "local",
+ "category": "lights",
+ "name": "campfire",
+ "description": "A ring of stones around a small fire.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "light",
+  "radius": 20,
+  "colour": "#ff8a2a",
+  "flicker": true
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

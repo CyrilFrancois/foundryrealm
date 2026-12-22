@@ -1,0 +1,33 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "lighthouse",
+ "scale": "local",
+ "category": "lights",
+ "name": "lighthouse",
+ "description": "A tall round stone tower with a glowing lamp at the top.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "light",
+  "radius": 60,
+  "colour": "#ffe27a",
+  "flicker": false
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

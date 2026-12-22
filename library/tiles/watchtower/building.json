@@ -1,0 +1,67 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "watchtower",
+ "description": "A tall round stone watchtower with a conical slate roof.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 3,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "guard room"
+   },
+   {
+    "name": "watch quarters"
+   },
+   {
+    "name": "lookout"
+   }
+  ],
+  "roof": {
+   "shape": "conical",
+   "material": "slate",
+   "pitch": "steep",
+   "overhang": 0,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  },
+  "towers": [
+   {
+    "hex": 0,
+    "shape": "round",
+    "heightFt": 38,
+    "material": "stone",
+    "roof": "conical",
+    "roofMaterial": "slate"
+   }
+  ],
+  "stairs": {
+   "kind": "inside",
+   "edge": 5
+  }
+ }
+}

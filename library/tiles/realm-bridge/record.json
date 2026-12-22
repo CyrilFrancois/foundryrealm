@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-bridge",
+ "scale": "realm",
+ "category": "ways",
+ "name": "bridge",
+ "description": "A bridge where a road crosses a river.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road",
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "bridge",
+   "elevation": 0,
+   "ring": [
+    "road",
+    "plains",
+    "water",
+    "road",
+    "plains",
+    "water"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

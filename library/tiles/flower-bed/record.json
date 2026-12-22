@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "flower-bed",
+ "scale": "local",
+ "category": "ground",
+ "name": "flower bed",
+ "description": "Grass thick with flowers.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "flowerbed",
+   "elevation": 0,
+   "ring": [
+    "flowerbed",
+    "flowerbed",
+    "flowerbed",
+    "flowerbed",
+    "flowerbed",
+    "flowerbed"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

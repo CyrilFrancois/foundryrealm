@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "rock-outcrop",
+ "scale": "local",
+ "category": "relief",
+ "name": "rock outcrop",
+ "description": "Grass broken by rough grey rocks.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "outcrop",
+   "elevation": 0,
+   "ring": [
+    "outcrop",
+    "outcrop",
+    "outcrop",
+    "outcrop",
+    "outcrop",
+    "outcrop"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

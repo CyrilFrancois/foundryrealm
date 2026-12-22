@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "footpath",
+ "scale": "local",
+ "category": "roads",
+ "name": "footpath",
+ "description": "A narrow beaten path through the grass.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "path",
+   "elevation": 0,
+   "ring": [
+    "path",
+    "grass",
+    "grass",
+    "path",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

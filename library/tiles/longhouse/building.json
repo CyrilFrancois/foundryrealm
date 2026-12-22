@@ -1,0 +1,49 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "longhouse",
+ "description": "A long timber hall with a steep thatched roof and a door in the middle of the long side.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 1,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "great hall"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "thatch",
+   "pitch": "steep",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  }
+ }
+}

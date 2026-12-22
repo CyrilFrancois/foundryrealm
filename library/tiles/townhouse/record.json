@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "townhouse",
+ "scale": "local",
+ "category": "homes",
+ "name": "townhouse",
+ "description": "A narrow two-storey town house of stone and timber with a slate roof.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "alchemists-lab",
+ "scale": "local",
+ "category": "shops",
+ "name": "alchemist's lab",
+ "description": "A two-storey stone workshop with a slate roof, two chimneys and tall windows.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "shop"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

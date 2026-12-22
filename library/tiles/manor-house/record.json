@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "manor-house",
+ "scale": "local",
+ "category": "homes",
+ "name": "manor house",
+ "description": "A large two-storey stone manor with a slate hip roof, many windows and a square corner tower.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 3,
+   "shape": 2
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

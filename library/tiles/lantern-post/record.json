@@ -1,0 +1,33 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "lantern-post",
+ "scale": "local",
+ "category": "lights",
+ "name": "lantern post",
+ "description": "A timber post with a glowing lantern on top.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "light",
+  "radius": 20,
+  "colour": "#ffd27a",
+  "flicker": false
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

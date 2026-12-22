@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "arcane circle",
+ "description": "A glowing circle of runes on a flat stone floor.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "...SS...",
+     "..SSSS..",
+     "SSSSSSSS",
+     "SSSSSSSS",
+     "SSSSSSSS",
+     "SSSSSSSS",
+     "SSSSSSSS",
+     "..SSSS..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "...YY...",
+     "..C..C..",
+     ".Y....Y.",
+     ".C....C.",
+     ".Y....Y.",
+     "..C..C..",
+     "...YY...",
+     "........"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "windmill",
+ "description": "A round stone windmill tower with a conical timber roof.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 2,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "grinding room"
+   },
+   {
+    "name": "grain loft"
+   }
+  ],
+  "roof": {
+   "shape": "hip",
+   "material": "timber",
+   "pitch": "steep",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  },
+  "towers": [
+   {
+    "hex": 0,
+    "shape": "round",
+    "heightFt": 40,
+    "material": "stone",
+    "roof": "conical",
+    "roofMaterial": "timber"
+   }
+  ]
+ }
+}

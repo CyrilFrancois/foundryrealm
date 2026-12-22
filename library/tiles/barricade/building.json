@@ -1,0 +1,90 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "barricade",
+ "description": "A barricade of crossed timber stakes and crates.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     ".W....W.",
+     ".TTTTTT.",
+     ".TTTTTT.",
+     ".W....W.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "..W..W..",
+     ".TTTTTT.",
+     ".TTTTTT.",
+     "..W..W..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...WW...",
+     ".TTTTTT.",
+     ".TTTTTT.",
+     "...WW...",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "..W..W..",
+     ".TTTTTT.",
+     ".TTTTTT.",
+     "..W..W..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     ".W....W.",
+     ".TTTTTT.",
+     ".TTTTTT.",
+     ".W....W.",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

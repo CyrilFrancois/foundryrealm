@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "market-stall",
+ "scale": "local",
+ "category": "shops",
+ "name": "market stall",
+ "description": "A small open timber stall with a cloth roof on four posts.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "shop"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

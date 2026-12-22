@@ -1,0 +1,47 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "hut",
+ "description": "A tiny round hut of wattle and daub with a conical thatched roof.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "plaster",
+   "floors": 1,
+   "storeyFt": 8,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "living room"
+   }
+  ],
+  "roof": {
+   "shape": "conical",
+   "material": "thatch",
+   "pitch": "steep",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "none",
+   "walls": "all"
+  }
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "giant tree",
+ "description": "One enormous tree with a massive trunk and a huge crown.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     ".WWWWWW.",
+     ".WWWWWW.",
+     ".WWWWWW.",
+     ".WWWWWW.",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 14,
+    "rows": [
+     "........",
+     "........",
+     "..WWWW..",
+     "..WWWW..",
+     "..WWWW..",
+     "..WWWW..",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "..FFFF..",
+     "FFWWWWFF",
+     "FFWWWWFF",
+     "FFWWWWFF",
+     "FFWWWWFF",
+     "..FFFF..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 6,
+    "rows": [
+     "...FF...",
+     "..FFFF..",
+     "FFFFFFFF",
+     "FFFEEFFF",
+     "FFFEEFFF",
+     "FFFFFFFF",
+     "FFFFFFFF",
+     "..FFFF..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 4,
+    "rows": [
+     "........",
+     "..FFFF..",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     "..FFFF..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "..FFFF..",
+     "..FFFF..",
+     "..FFFF..",
+     "..FFFF..",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

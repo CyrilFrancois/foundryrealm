@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "stairs",
+ "scale": "local",
+ "category": "roads",
+ "name": "stairs",
+ "description": "Stone steps climbing a slope.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "stairs",
+   "elevation": 1,
+   "ring": [
+    "road",
+    "grass",
+    "grass",
+    "road",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    2,
+    1,
+    1,
+    0,
+    1,
+    1
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "jeweller",
+ "description": "A small stone shop with a slate roof, narrow windows and a sign.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 1,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "shop"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 5,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "street"
+  },
+  "sign": {
+   "edge": 5,
+   "material": "metal"
+  }
+ }
+}

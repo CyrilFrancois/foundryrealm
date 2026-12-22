@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "city",
+ "description": "A walled city: many small houses with red roofs inside a stone wall, a castle in the middle.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 3,
+    "rows": [
+     "...SS...",
+     "..S..S..",
+     "SSSPPSSS",
+     "SPPSSPPS",
+     "SP.SS.PS",
+     "SPPSSPPS",
+     "SSSPPSSS",
+     "..SSSS..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "...SS...",
+     "..S..S..",
+     "SSSBBSSS",
+     "SBBSSBBS",
+     "SB.SS.BS",
+     "SBBSSBBS",
+     "SSSBBSSS",
+     "..SSSS..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...SS...",
+     "...SS...",
+     "...SS...",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...SS...",
+     "...S....",
+     "...SS...",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "stone-wall",
+ "scale": "local",
+ "category": "walls",
+ "name": "stone wall",
+ "description": "A tall stone wall; it turns corners and joins the next wall.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "wall"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "wall",
+   "elevation": 0,
+   "ring": [
+    "wall",
+    "grass",
+    "grass",
+    "wall",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

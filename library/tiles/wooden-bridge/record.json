@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "wooden-bridge",
+ "scale": "local",
+ "category": "roads",
+ "name": "wooden bridge",
+ "description": "A plank bridge over a river.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road",
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "woodbridge",
+   "elevation": 0,
+   "ring": [
+    "road",
+    "grass",
+    "water",
+    "road",
+    "grass",
+    "water"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

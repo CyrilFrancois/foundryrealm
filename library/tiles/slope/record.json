@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "slope",
+ "scale": "local",
+ "category": "relief",
+ "name": "slope",
+ "description": "Grass sloping from high to low.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "grass",
+   "elevation": 1,
+   "ring": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    2,
+    2,
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

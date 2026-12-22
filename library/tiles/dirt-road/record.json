@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "dirt-road",
+ "scale": "local",
+ "category": "roads",
+ "name": "dirt road",
+ "description": "A packed dirt road across grass; it bends and branches to meet the next road.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "road",
+   "elevation": 0,
+   "ring": [
+    "road",
+    "grass",
+    "grass",
+    "road",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "lantern post",
+ "description": "A timber post with a glowing lantern on top.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 8,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...TT...",
+     "...TT...",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...YY...",
+     "...YY...",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...TT...",
+     "...TT...",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

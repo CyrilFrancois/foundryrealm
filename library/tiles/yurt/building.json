@@ -1,0 +1,47 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "yurt",
+ "description": "A round felt yurt with a low conical roof and a small door.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "plaster",
+   "floors": 1,
+   "storeyFt": 8,
+   "thickness": "thin",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "living space"
+   }
+  ],
+  "roof": {
+   "shape": "conical",
+   "material": "thatch",
+   "pitch": "low",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "none",
+   "walls": "all"
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "notice board hall",
+ "description": "A small open timber hall with a shingle roof where notices are posted.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 1,
+   "storeyFt": 9,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "notice hall"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "timber",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 5,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  },
+  "porch": {
+   "edge": 5,
+   "roofMaterial": "timber"
+  }
+ }
+}

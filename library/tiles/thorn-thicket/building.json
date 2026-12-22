@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "thorn thicket",
+ "description": "A dense thicket of thorny bushes.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 2,
+    "rows": [
+     "...WE...",
+     "..WEWE..",
+     "WEWEEWEW",
+     "EWEWWEWE",
+     "WEEWEWEW",
+     "EWEWEEWE",
+     "WEWEWEEW",
+     "..EWEW..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "...FE...",
+     "..FEFF..",
+     "FEFFEFFE",
+     "EFFEFEFF",
+     "FFEFFEFE",
+     "EFFEFFEF",
+     "FEFEFFEF",
+     "..FFEF..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..FF.F..",
+     ".FFEF.F.",
+     "FF.FFEF.",
+     ".FEF.FFF",
+     "F.FFEF.F",
+     ".FF.FFE.",
+     "...FF...",
+     "........"
+    ]
+   }
+  ]
+ }
+}

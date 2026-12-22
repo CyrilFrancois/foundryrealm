@@ -1,0 +1,90 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "castle",
+ "description": "A stone castle with four corner towers and a keep.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 4,
+    "rows": [
+     "........",
+     "........",
+     "SSSSSSSS",
+     "SS.SS.SS",
+     "SS.SS.SS",
+     "SS.SS.SS",
+     "SSSSSSSS",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 4,
+    "rows": [
+     "........",
+     "........",
+     "SS....SS",
+     "SS.SS.SS",
+     "...SS...",
+     "SS.SS.SS",
+     "SS....SS",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "LL....LL",
+     "LL.SS.LL",
+     "...SS...",
+     "LL.SS.LL",
+     "LL....LL",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...SS...",
+     "...SS...",
+     "...SS...",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...LL...",
+     "...LL...",
+     "...LL...",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

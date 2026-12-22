@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "wall-gate",
+ "scale": "local",
+ "category": "walls",
+ "name": "wall gate",
+ "description": "A gate through a stone wall where a road passes.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "wall",
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "wallgate",
+   "elevation": 0,
+   "ring": [
+    "wall",
+    "grass",
+    "road",
+    "wall",
+    "grass",
+    "road"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

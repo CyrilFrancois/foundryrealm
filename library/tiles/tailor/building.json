@@ -1,0 +1,54 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "tailor",
+ "description": "A narrow two-storey plaster shop with a tiled roof and a sign.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "plaster",
+   "floors": 2,
+   "storeyFt": 10,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "shop"
+   },
+   {
+    "name": "workroom"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 5,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "regular",
+   "walls": "street"
+  },
+  "sign": {
+   "edge": 5,
+   "material": "timber"
+  }
+ }
+}

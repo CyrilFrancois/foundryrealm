@@ -1,0 +1,56 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "guildhall",
+ "description": "A two-storey hall of stone and timber with a tiled roof and a sign.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 2,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "great hall"
+   },
+   {
+    "name": "meeting rooms"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 8,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "regular",
+   "walls": "all"
+  },
+  "sign": {
+   "edge": 8,
+   "material": "timber"
+  }
+ }
+}

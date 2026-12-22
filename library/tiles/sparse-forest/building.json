@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "sparse forest",
+ "description": "Three or four trees standing apart on grass.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 4,
+    "rows": [
+     "........",
+     "........",
+     ".W....W.",
+     "........",
+     "........",
+     "........",
+     ".W....W.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "FFF..FFF",
+     "FFF..FFF",
+     "FFF..FFF",
+     "........",
+     "FFF..FFF",
+     "FFF..FFF",
+     "FFF..FFF",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     ".F....F.",
+     "........",
+     "........",
+     "........",
+     ".F....F.",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

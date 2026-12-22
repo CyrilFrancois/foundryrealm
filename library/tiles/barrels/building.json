@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "barrels",
+ "description": "A group of wooden barrels.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     ".TT..TT.",
+     ".TT..TT.",
+     "...TT...",
+     "...TT...",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     ".TT.....",
+     ".TT.....",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "road-end",
+ "scale": "local",
+ "category": "roads",
+ "name": "road end",
+ "description": "A dirt road that stops here.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "road",
+   "elevation": 0,
+   "ring": [
+    "road",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

@@ -1,0 +1,57 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "palisade tower",
+ "description": "A square timber tower with a shingle roof, as on a wooden palisade.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 3,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "ground room"
+   },
+   {
+    "name": "middle room"
+   },
+   {
+    "name": "lookout"
+   }
+  ],
+  "roof": {
+   "shape": "hip",
+   "material": "timber",
+   "pitch": "steep",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  },
+  "stairs": {
+   "kind": "inside",
+   "edge": 0
+  }
+ }
+}

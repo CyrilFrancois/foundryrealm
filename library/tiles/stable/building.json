@@ -1,0 +1,49 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "stable",
+ "description": "A long timber stable with a wide door and a thatched roof.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 1,
+   "storeyFt": 10,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "stalls"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "thatch",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 8,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "sides"
+  }
+ }
+}

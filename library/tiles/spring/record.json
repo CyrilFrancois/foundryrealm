@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "spring",
+ "scale": "local",
+ "category": "water",
+ "name": "spring",
+ "description": "A small spring welling up among stones.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "spring",
+   "elevation": 0,
+   "ring": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

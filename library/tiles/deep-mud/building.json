@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "deep mud",
+ "description": "A pool of dark sucking mud with a few stones.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..WWWW..",
+     ".WWWWWR.",
+     ".WWWWWW.",
+     ".WWWWWW.",
+     ".RWWWWW.",
+     ".WWWWRW.",
+     "..WWWW..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "......R.",
+     "........",
+     "........",
+     ".R......",
+     ".....R..",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

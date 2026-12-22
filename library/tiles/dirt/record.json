@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "dirt",
+ "scale": "local",
+ "category": "ground",
+ "name": "dirt",
+ "description": "Bare packed earth.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "dirt",
+   "elevation": 0,
+   "ring": [
+    "dirt",
+    "dirt",
+    "dirt",
+    "dirt",
+    "dirt",
+    "dirt"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

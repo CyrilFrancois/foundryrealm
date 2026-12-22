@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "stream",
+ "scale": "local",
+ "category": "water",
+ "name": "stream",
+ "description": "A narrow, shallow stream.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "stream",
+   "elevation": 0,
+   "ring": [
+    "stream",
+    "grass",
+    "grass",
+    "stream",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

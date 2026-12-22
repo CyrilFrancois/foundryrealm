@@ -1,0 +1,90 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "port",
+ "description": "A port: houses by the water, a quay and two small boats.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "TTT..TTT",
+     "TTT..TTT",
+     "SSSSSSSS",
+     "AWWAAWWA",
+     "AWWAAWWA",
+     "..AAAA..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "PPP..PPP",
+     "PGP..PGP",
+     "...M....",
+     ".W...W..",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "PPP..PPP",
+     "PPP..PPP",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "BBB..BBB",
+     "BBB..BBB",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "BBB..BBB",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

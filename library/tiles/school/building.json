@@ -1,0 +1,56 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "school",
+ "description": "A one-storey timber school house with a tiled roof and many windows.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 1,
+   "storeyFt": 10,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "classroom"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "chimneys": [
+   {
+    "hex": 1,
+    "material": "stone",
+    "heightFt": 5
+   }
+  ],
+  "door": {
+   "edge": 3,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "dense",
+   "walls": "all"
+  }
+ }
+}

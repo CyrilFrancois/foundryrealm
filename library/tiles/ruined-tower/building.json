@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "ruined tower",
+ "description": "The broken lower walls of a round stone tower.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 2,
+    "rows": [
+     "...KK...",
+     "..KKKK..",
+     ".KK..KK.",
+     ".K....K.",
+     ".K....K.",
+     ".K....K.",
+     ".KK..KK.",
+     "..KKKK..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "...SS...",
+     "..SSSS..",
+     ".SS..SS.",
+     ".S....S.",
+     ".S....S.",
+     ".S....S.",
+     ".SS..SS.",
+     "..SSSS..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "...SS...",
+     "..SS....",
+     ".SS..SS.",
+     ".S....S.",
+     ".S......",
+     ".S......",
+     ".SS.....",
+     "..SS....",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "...S....",
+     "..SS....",
+     ".SS.....",
+     ".S......",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

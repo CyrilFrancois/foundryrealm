@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "dense forest",
+ "description": "Many trees packed close, their crowns touching.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 5,
+    "rows": [
+     "........",
+     "..W..W..",
+     "........",
+     "...W..W.",
+     "........",
+     ".W..W...",
+     "........",
+     "...W....",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "FFFFFFFF",
+     "FFEFFEFF",
+     "FFFFFFFF",
+     "FFFEFFEF",
+     "FFFFFFFF",
+     "FEFFEFFF",
+     "FFFFFFFF",
+     "FFFEFFFF",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "...FF...",
+     ".FFFFFF.",
+     "FFFEFFFF",
+     "FFFFFEFF",
+     "FEFFFFFF",
+     "FFFFEFFF",
+     ".FFFFFF.",
+     "..FFFF..",
+     "........"
+    ]
+   }
+  ]
+ }
+}

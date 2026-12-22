@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "waterfall",
+ "scale": "local",
+ "category": "water",
+ "name": "waterfall",
+ "description": "A river dropping over a rocky step, white with foam.",
+ "attributes": {},
+ "movement": "swim",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "waterfall",
+   "elevation": 2,
+   "ring": [
+    "water",
+    "rock",
+    "rock",
+    "waterfall",
+    "rock",
+    "rock"
+   ],
+   "ringElevation": [
+    0,
+    2,
+    2,
+    4,
+    2,
+    2
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

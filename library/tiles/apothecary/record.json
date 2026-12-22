@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "apothecary",
+ "scale": "local",
+ "category": "shops",
+ "name": "apothecary",
+ "description": "A small two-storey plaster shop with a slate roof, a chimney and a sign.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "shop"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

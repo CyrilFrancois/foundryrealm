@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "village",
+ "description": "A village: a few small houses with thatched roofs among trees.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "...W....",
+     "PP......",
+     "PP....W.",
+     "........",
+     "..W..PP.",
+     ".....PP.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "...F....",
+     "..FFF...",
+     "HHFFFFFF",
+     "HH...FFF",
+     ".FFF.FFF",
+     ".FFF.HH.",
+     ".FFF.HH.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "...F....",
+     "..FFF...",
+     "HHFFFFFF",
+     ".....FFF",
+     ".FFF.FFF",
+     ".FFF.HH.",
+     ".FFF....",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "...F....",
+     "........",
+     "......F.",
+     "........",
+     "..F.....",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

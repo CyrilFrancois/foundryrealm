@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "smithy",
+ "scale": "local",
+ "category": "shops",
+ "name": "smithy",
+ "description": "A stone smithy with an open front, a tall chimney for the forge and a slate roof.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "shop"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-river",
+ "scale": "realm",
+ "category": "realm-water",
+ "name": "river",
+ "description": "A river across the land.",
+ "attributes": {},
+ "movement": "swim",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "water",
+   "elevation": 0,
+   "ring": [
+    "water",
+    "plains",
+    "plains",
+    "water",
+    "plains",
+    "plains"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

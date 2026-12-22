@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-mountain-pass",
+ "scale": "realm",
+ "category": "ways",
+ "name": "mountain pass",
+ "description": "A path climbing between rocky heights.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "pass",
+   "elevation": 2,
+   "ring": [
+    "pass",
+    "mountains",
+    "mountains",
+    "pass",
+    "mountains",
+    "mountains"
+   ],
+   "ringElevation": [
+    2,
+    3,
+    3,
+    2,
+    3,
+    3
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

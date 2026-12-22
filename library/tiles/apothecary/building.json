@@ -1,0 +1,65 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "apothecary",
+ "description": "A small two-storey plaster shop with a slate roof, a chimney and a sign.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "plaster",
+   "floors": 2,
+   "storeyFt": 9,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "shop"
+   },
+   {
+    "name": "living quarters"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "chimneys": [
+   {
+    "hex": 0,
+    "material": "stone",
+    "heightFt": 5
+   }
+  ],
+  "door": {
+   "edge": 5,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "regular",
+   "walls": "all"
+  },
+  "stairs": {
+   "kind": "inside",
+   "edge": 0
+  },
+  "sign": {
+   "edge": 5,
+   "material": "timber"
+  }
+ }
+}

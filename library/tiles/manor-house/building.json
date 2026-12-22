@@ -1,0 +1,75 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "manor house",
+ "description": "A large two-storey stone manor with a slate hip roof, many windows and a square corner tower.",
+ "footprint": {
+  "hexes": 3,
+  "shape": 2
+ },
+ "streetWalls": [
+  3,
+  4,
+  7,
+  8,
+  12,
+  13
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 2,
+   "storeyFt": 11,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "great hall"
+   },
+   {
+    "name": "bedchambers"
+   }
+  ],
+  "roof": {
+   "shape": "hip",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "chimneys": [
+   {
+    "hex": 1,
+    "material": "stone",
+    "heightFt": 6
+   }
+  ],
+  "door": {
+   "edge": 7,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "dense",
+   "walls": "all"
+  },
+  "towers": [
+   {
+    "hex": 0,
+    "shape": "square",
+    "heightFt": 38,
+    "material": "stone",
+    "roof": "conical",
+    "roofMaterial": "slate"
+   }
+  ],
+  "stairs": {
+   "kind": "inside",
+   "edge": 0
+  }
+ }
+}

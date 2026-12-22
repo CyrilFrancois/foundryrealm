@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "grave",
+ "description": "A grave with a stone headstone.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "...SS...",
+     "...WW...",
+     "...WW...",
+     "...WW...",
+     "...WW...",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "........",
+     "...SS...",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

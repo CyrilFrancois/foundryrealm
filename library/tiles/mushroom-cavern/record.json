@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "mushroom-cavern",
+ "scale": "local",
+ "category": "underground",
+ "name": "mushroom cavern",
+ "description": "Cave floor with clumps of pale mushrooms.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "mushroomcave",
+   "elevation": 0,
+   "ring": [
+    "mushroomcave",
+    "mushroomcave",
+    "mushroomcave",
+    "mushroomcave",
+    "mushroomcave",
+    "mushroomcave"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

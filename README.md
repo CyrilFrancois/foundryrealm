@@ -163,6 +163,23 @@ Village API (0.2.0), for later phases and scripts:
   `setOutlinesShown(scene, shown)`, `applyTerrainMask(scene, src)`, `exportLayout(scene)`;
 - checks: `validateVillage(record)`, `validateLayout(layout)` return the list of problems (empty = valid).
 
+## FoundryRealm scenes and the editor (phase 5d, not released)
+A FoundryRealm scene is a normal Foundry scene made of hex tiles from the module's own library (205 neutral tiles:
+houses, shops, roads, rivers, walls, trees, obstacles, lights, realm-scale land and settlements).
+- **Create:** in the Scenes sidebar, « Create FoundryRealm scene » asks for a hexagon (sides A, B, C; 3, 4, 5 gives
+  36 cells) or a grid over an image, the hex size in pixels and the scale (local 10 ft hexes, realm 6 mile hexes).
+- **Edit (GM):** the FoundryRealm editor opens on the right. Library tab: pick a scale and a category, search, then drag
+  a card onto a cell, or click a card and then click cells. Tile tab: the selected cell's card, its movement and
+  elevation overrides, a note. Grid tab: the shape, the size, Export. Keys: R turns the selected cell, Delete clears
+  it, Ctrl+Z undoes the last change.
+- **Joins:** roads, rivers and walls join their neighbours by themselves. Every change is built in the GM's browser and
+  checked: a change that would leave a mismatched edge is refused, and the scene keeps its state.
+- **What players see:** each cell is one Tile, with a top picture (2D) and a voxel model (3D Canvas, when it is
+  installed), updated live. « Blocked » tiles are ringed with walls; « difficult » tiles form one Region with Foundry's
+  « Modify Movement Cost » behaviour.
+- **Files:** the built hexes are uploaded to the world's data, `foundryrealm-realm/<scene id>/`. Import reads a file
+  written by Export.
+
 ## Development
 - The folder name must equal the `id` (`foundryrealm`) inside `Data/modules/`
   (https://foundryvtt.com/article/module-development/, read 2026-12-16).

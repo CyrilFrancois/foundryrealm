@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "weaver",
+ "scale": "local",
+ "category": "shops",
+ "name": "weaver",
+ "description": "A one-storey plaster workshop with a thatched roof and wide windows.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "shop"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

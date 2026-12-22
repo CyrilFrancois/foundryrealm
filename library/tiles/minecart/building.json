@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "minecart",
+ "description": "A metal mine cart full of ore on short rails.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     ".W....W.",
+     ".MMMMMM.",
+     ".W....W.",
+     ".MMMMMM.",
+     ".W....W.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "..MMMM..",
+     "..MMMM..",
+     "..MMMM..",
+     "..MMMM..",
+     "..MMMM..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "..MMMM..",
+     "..MRRM..",
+     "..MRRM..",
+     "..MRRM..",
+     "..MMMM..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...RR...",
+     "...CR...",
+     "...RR...",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

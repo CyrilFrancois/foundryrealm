@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "chasm",
+ "description": "A wide dark gap edged by rock.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "...RR...",
+     "..RRRR..",
+     "RRKKKKRR",
+     "RKKKKKKR",
+     "RKKKKKKR",
+     "RKKKKKKR",
+     "RRKKKKRR",
+     "..RRRR..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "...RR...",
+     "..RRRR..",
+     "RR....RR",
+     "R......R",
+     "R......R",
+     "R......R",
+     "RR....RR",
+     "..RRRR..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..R..R..",
+     "R......R",
+     "R.......",
+     "........",
+     ".......R",
+     "R......R",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

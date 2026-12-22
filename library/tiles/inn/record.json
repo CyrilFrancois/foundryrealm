@@ -1,0 +1,30 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "inn",
+ "scale": "local",
+ "category": "shops",
+ "name": "inn",
+ "description": "A large two-storey inn of stone and timber with a slate roof, many windows, chimneys and a sign.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "shop"
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 3,
+   "shape": 2
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "parts",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "camp",
+ "description": "Three small tents around a campfire.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..NNN...",
+     "..NNN...",
+     "........",
+     "...OO...",
+     "NNN..NNN",
+     "NNN..NNN",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "...N....",
+     "...N....",
+     "........",
+     "...O....",
+     ".N....N.",
+     ".N....N.",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

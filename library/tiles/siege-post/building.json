@@ -1,0 +1,47 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "siege post",
+ "description": "A low square stone blockhouse with a flat roof.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 1,
+   "storeyFt": 9,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "guard room"
+   }
+  ],
+  "roof": {
+   "shape": "flat",
+   "material": "stone",
+   "pitch": "low",
+   "overhang": 0,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  }
+ }
+}

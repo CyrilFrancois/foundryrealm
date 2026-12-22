@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "crates",
+ "description": "A stack of wooden crates.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     ".TTTTTT.",
+     ".TTTTTT.",
+     ".TTTTTT.",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "..TTTT..",
+     "..TTTT..",
+     "..TTTT..",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "collapsed tunnel",
+ "description": "Fallen rock and broken timber props blocking a tunnel.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "..RRRR..",
+     "TRRRRRRT",
+     "TRRRRRRT",
+     "TRRRRRRT",
+     "TRRRRRRT",
+     ".RRRRRR.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "..RR.R..",
+     "T.RRRR.T",
+     "TRRRRRRT",
+     "TRRRRRRT",
+     "T.RRRR.T",
+     "..RRR...",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "...RR...",
+     "T..RRR..",
+     "T.RRRR..",
+     "T.RRRR.T",
+     "...RR...",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "T.......",
+     "TTTR....",
+     "T..R....",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

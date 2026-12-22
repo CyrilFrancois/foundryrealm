@@ -193,6 +193,92 @@
       "Linked": "Lien de journal enregistré.",
       "Missing": "Ce journal n'existe plus.",
       "NoAccess": "Vous ne pouvez pas voir ce journal."
+    },
+    "Realm": {
+      "Panel": {
+        "Title": "Éditeur FoundryRealm",
+        "NotRealm": "Cette scène n'est pas une scène FoundryRealm.",
+        "Tab": {
+          "tile": "Tuile",
+          "library": "Bibliothèque",
+          "grid": "Grille"
+        },
+        "Armed": "Cliquez une case pour poser « {name} » (recliquez la carte pour arrêter).",
+        "LastOk": "Construit en {ms} ms, {n} hexagones envoyés ; bords {edges}, discordants {bad}.",
+        "Keys": "R tourne la case choisie · Suppr la vide · Ctrl+Z annule · glissez une carte sur une case, ou cliquez une carte puis des cases.",
+        "NoSelection": "Cliquez une case de la scène pour voir sa tuile.",
+        "Cell": "Case",
+        "Rotation": "rotation",
+        "Movement": "Déplacement",
+        "Elevation": "Altitude",
+        "Note": "Note",
+        "Behaviour": "Comportement",
+        "BehaviourLater": "Affiché seulement : les comportements agiront dans une phase suivante.",
+        "Rotate": "Tourner",
+        "Remove": "Vider",
+        "All": "Tout",
+        "Search": "Chercher dans la bibliothèque…",
+        "Cells": "Cases",
+        "Undo": "Annulations possibles",
+        "Export": "Exporter",
+        "Rebuild": "Reconstruire chaque hexagone"
+      },
+      "Movement": {
+        "open": "libre",
+        "difficult": "terrain difficile",
+        "blocked": "bloqué",
+        "swim": "nage",
+        "climb": "escalade"
+      },
+      "Scale": {
+        "local": "Local (hexagones de 10 ft)",
+        "realm": "Royaume (hexagones de 6 milles)"
+      },
+      "Create": {
+        "Title": "Créer une scène FoundryRealm",
+        "Name": "Nom",
+        "Shape": "Forme",
+        "Hexagon": "Hexagone",
+        "Image": "Grille sur une image",
+        "Sides": "Côtés",
+        "Count": "{n} cases.",
+        "ImageFile": "Chemin de l'image",
+        "HexSize": "Taille d'hexagone (px)",
+        "Scale": "Échelle",
+        "Button": "Créer"
+      },
+      "Import": {
+        "Title": "Importer une scène FoundryRealm",
+        "File": "Fichier de scène (.json)",
+        "Hint": "Un fichier écrit par « Exporter » dans l'onglet Grille de l'éditeur.",
+        "Button": "Importer"
+      },
+      "Sidebar": {
+        "Create": "Créer une scène FoundryRealm",
+        "Import": "Importer une scène FoundryRealm"
+      },
+      "Key": {
+        "Rotate": "FoundryRealm : tourner la case choisie",
+        "Remove": "FoundryRealm : vider la case choisie",
+        "Undo": "FoundryRealm : annuler le dernier changement",
+        "Disarm": "FoundryRealm : arrêter de poser la tuile choisie"
+      },
+      "DefaultName": "Scène FoundryRealm",
+      "Building": "Construction des voxels de la scène…",
+      "Created": "« {name} » créée : {n} cases.",
+      "Imported": "« {name} » importée.",
+      "Refused": "Changement refusé : il laisserait {n} bord(s) discordant(s) ({what}). La scène garde son état précédent.",
+      "NothingToUndo": "Rien à annuler.",
+      "DifficultRegion": "FoundryRealm : terrain difficile",
+      "Error": {
+        "GMOnly": "Seul un MJ peut modifier une scène FoundryRealm.",
+        "NotRealm": "Cette scène n'est pas une scène FoundryRealm.",
+        "NoTile": "Pas de tuile « {id} » dans la bibliothèque.",
+        "Library": "La bibliothèque de tuiles n'a pas pu être lue (HTTP {status}).",
+        "Building": "Le fichier du bâtiment « {name} » n'a pas pu être lu (HTTP {status}).",
+        "Upload": "L'envoi de {name} a échoué.",
+        "Image": "L'image {src} n'a pas pu être lue."
+      }
     }
   }
 }

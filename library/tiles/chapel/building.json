@@ -1,0 +1,57 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "chapel",
+ "description": "A small stone chapel with a slate roof and a little bell tower.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 1,
+   "storeyFt": 12,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "nave"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "steep",
+   "overhang": 0,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "sides"
+  },
+  "towers": [
+   {
+    "hex": 0,
+    "shape": "square",
+    "heightFt": 30,
+    "material": "stone",
+    "roof": "conical",
+    "roofMaterial": "slate"
+   }
+  ]
+ }
+}

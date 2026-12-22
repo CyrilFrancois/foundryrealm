@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "haystack",
+ "description": "A round haystack.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "..HHHH..",
+     ".HHHHHH.",
+     ".HHHHHH.",
+     ".HHHHHH.",
+     ".HHHHHH.",
+     ".HHHHHH.",
+     "..HHHH..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "..HHHH..",
+     ".HHHHHH.",
+     ".HHHHHH.",
+     ".HHHHHH.",
+     "..HHHH..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "..HHHH..",
+     "..HHHH..",
+     "..HHHH..",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...HH...",
+     "...HH...",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

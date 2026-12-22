@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-hills",
+ "scale": "realm",
+ "category": "land",
+ "name": "hills",
+ "description": "Rolling green hills.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "hill",
+   "elevation": 2,
+   "ring": [
+    "hill",
+    "hill",
+    "hill",
+    "hill",
+    "hill",
+    "hill"
+   ],
+   "ringElevation": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

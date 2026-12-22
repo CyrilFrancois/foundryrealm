@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "low-stone-wall",
+ "scale": "local",
+ "category": "walls",
+ "name": "low stone wall",
+ "description": "A knee-high stone wall.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "wall"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "lowwall",
+   "elevation": 0,
+   "ring": [
+    "lowwall",
+    "grass",
+    "grass",
+    "lowwall",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

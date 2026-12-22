@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "hedge-wall",
+ "scale": "local",
+ "category": "walls",
+ "name": "hedge wall",
+ "description": "A tall clipped hedge.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "wall"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "hedgewall",
+   "elevation": 0,
+   "ring": [
+    "hedgewall",
+    "grass",
+    "grass",
+    "hedgewall",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

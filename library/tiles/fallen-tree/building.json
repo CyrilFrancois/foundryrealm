@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "fallen tree",
+ "description": "A big tree lying on its side with its roots up.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     ".WW.....",
+     ".WWWWWWW",
+     ".WWWWWWW",
+     ".WW.....",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     ".WW.....",
+     ".WWWWW..",
+     ".WWWWW..",
+     ".WW.....",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "..W.....",
+     ".WW.....",
+     ".WW.....",
+     ".WW.....",
+     ".WW.....",
+     ".WW.....",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..W.....",
+     ".W......",
+     "WW......",
+     ".W......",
+     "WW......",
+     ".W......",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

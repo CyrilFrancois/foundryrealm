@@ -1,0 +1,52 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "warehouse",
+ "description": "A long two-storey timber warehouse with a wide door and a shingle roof.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 2,
+   "storeyFt": 11,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "storage hall"
+   },
+   {
+    "name": "loft storage"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "timber",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 3,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "sides"
+  }
+ }
+}

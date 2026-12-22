@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "underground-lake",
+ "scale": "local",
+ "category": "underground",
+ "name": "underground lake",
+ "description": "Still dark water in a cave.",
+ "attributes": {},
+ "movement": "swim",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "cavelake",
+   "elevation": 0,
+   "ring": [
+    "cavelake",
+    "cavelake",
+    "cavelake",
+    "cavelake",
+    "cavelake",
+    "cavelake"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

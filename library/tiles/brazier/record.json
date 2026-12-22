@@ -1,0 +1,33 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "brazier",
+ "scale": "local",
+ "category": "lights",
+ "name": "brazier",
+ "description": "A metal brazier on legs with burning coals.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "light",
+  "radius": 15,
+  "colour": "#ff9a3c",
+  "flicker": true
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

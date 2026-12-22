@@ -1,0 +1,31 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-town",
+ "scale": "realm",
+ "category": "settlements",
+ "name": "town",
+ "description": "A town: a cluster of houses with red and grey roofs around a square with a church tower.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "enterScene",
+  "scene": null
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

@@ -1,0 +1,67 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "farmhouse",
+ "description": "A two-storey stone farmhouse with a tiled roof, a chimney and a small porch.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 2,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "kitchen and hall"
+   },
+   {
+    "name": "bedchambers"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "chimneys": [
+   {
+    "hex": 1,
+    "material": "stone",
+    "heightFt": 5
+   }
+  ],
+  "door": {
+   "edge": 8,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "regular",
+   "walls": "all"
+  },
+  "stairs": {
+   "kind": "inside",
+   "edge": 0
+  },
+  "porch": {
+   "edge": 8,
+   "roofMaterial": "timber"
+  }
+ }
+}

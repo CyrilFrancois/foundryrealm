@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "willow",
+ "description": "A willow with a short trunk and long drooping branches.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 4,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...WW...",
+     "...WW...",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "..FFFF..",
+     ".FFFFFF.",
+     ".FFWWFF.",
+     ".FFWWFF.",
+     ".FFFFFF.",
+     "..FFFF..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "..FFFF..",
+     ".F....F.",
+     ".F....F.",
+     ".F....F.",
+     ".F....F.",
+     "..FFFF..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "..F..F..",
+     ".F....F.",
+     "........",
+     "........",
+     ".F....F.",
+     "..F..F..",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

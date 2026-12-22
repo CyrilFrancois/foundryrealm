@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-mountains",
+ "scale": "realm",
+ "category": "land",
+ "name": "mountains",
+ "description": "Rocky mountains with snow on the tops.",
+ "attributes": {},
+ "movement": "climb",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "mountains",
+   "elevation": 4,
+   "ring": [
+    "mountains",
+    "mountains",
+    "mountains",
+    "mountains",
+    "mountains",
+    "mountains"
+   ],
+   "ringElevation": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

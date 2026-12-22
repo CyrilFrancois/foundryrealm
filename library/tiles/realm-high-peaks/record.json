@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-high-peaks",
+ "scale": "realm",
+ "category": "land",
+ "name": "high peaks",
+ "description": "Very high snowy peaks.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "peaks",
+   "elevation": 7,
+   "ring": [
+    "peaks",
+    "peaks",
+    "peaks",
+    "peaks",
+    "peaks",
+    "peaks"
+   ],
+   "ringElevation": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

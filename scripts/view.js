@@ -25,7 +25,8 @@ const t = (k, data) => (data ? game.i18n.format(`FOUNDRYREALM.View.${k}`, data) 
 export const VIEWS = ["voxels", "2d"];
 
 /** Is this scene a village whose voxel tiles are placed? */
-export const isVoxelVillage = (scene) => !!(scene && getVillage(scene) && scene.getFlag(MODULE_ID, "voxelScene"));
+// phase 5d: a FoundryRealm scene (flag « realm ») is a voxel scene too: same per-computer Voxels / 2D choice
+export const isVoxelVillage = (scene) => !!(scene && ((getVillage(scene) && scene.getFlag(MODULE_ID, "voxelScene")) || scene.getFlag(MODULE_ID, "realm")));
 
 // The choice, held in memory too: 3D Canvas calls open() synchronously right after its toggle hook, before a
 // settings write could finish.
@@ -109,7 +110,7 @@ export async function toggleView() {
 /** D-31: the size of a new token on a village scene whose grid is not 5 ft per square. */
 export function tokenScale(scene, width, height) {
   const g = scene?.grid;
-  if (!g || !getVillage(scene) || !(g.distance > 0) || g.distance === 5) return null;
+  if (!g || !(getVillage(scene) || scene.getFlag?.(MODULE_ID, "realm")) || !(g.distance > 0) || g.distance === 5) return null;
   if (!/^(ft|feet|pi|pieds?|')?\.?$/i.test(String(g.units ?? "ft").trim())) return null; // feet only (5 ft squares)
   const k = 5 / g.distance;
   return { width: Math.max(0.25, Math.round((width ?? 1) * k * 100) / 100), height: Math.max(0.25, Math.round((height ?? 1) * k * 100) / 100) };

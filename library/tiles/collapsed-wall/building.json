@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "collapsed wall",
+ "description": "A stretch of stone wall fallen into a heap.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "...SS...",
+     "..SSSS..",
+     ".SSRSSSS",
+     "SSSSSRSS",
+     "SSRSSSSS",
+     ".SSSSSSR",
+     ".SSSRSS.",
+     "..SSSS..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "...SS...",
+     "..SSRSS.",
+     ".SSSSSS.",
+     ".SRSSS..",
+     "..SSSS..",
+     "..SRS...",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "...SS...",
+     "..SSSR..",
+     "..SS....",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...SS...",
+     "........",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

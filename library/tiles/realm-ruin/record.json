@@ -1,0 +1,31 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-ruin",
+ "scale": "realm",
+ "category": "ways",
+ "name": "ruin",
+ "description": "Broken grey stone walls and fallen columns.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "enterScene",
+  "scene": null
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

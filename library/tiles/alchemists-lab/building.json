@@ -1,0 +1,66 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "alchemist's lab",
+ "description": "A two-storey stone workshop with a slate roof, two chimneys and tall windows.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 2,
+   "storeyFt": 11,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "workshop"
+   },
+   {
+    "name": "laboratory"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "chimneys": [
+   {
+    "hex": 0,
+    "material": "stone",
+    "heightFt": 6
+   },
+   {
+    "hex": 0,
+    "material": "stone",
+    "heightFt": 6
+   }
+  ],
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "regular",
+   "walls": "all"
+  },
+  "stairs": {
+   "kind": "inside",
+   "edge": 0
+  }
+ }
+}

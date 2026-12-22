@@ -1,0 +1,61 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "bathhouse",
+ "description": "A one-storey stone bathhouse with a flat roof and two chimneys.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 1,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "bathing hall"
+   }
+  ],
+  "roof": {
+   "shape": "flat",
+   "material": "stone",
+   "pitch": "low",
+   "overhang": 0,
+   "ridge": "long"
+  },
+  "chimneys": [
+   {
+    "hex": 0,
+    "material": "stone",
+    "heightFt": 5
+   },
+   {
+    "hex": 1,
+    "material": "stone",
+    "heightFt": 5
+   }
+  ],
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  }
+ }
+}

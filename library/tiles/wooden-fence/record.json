@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "wooden-fence",
+ "scale": "local",
+ "category": "walls",
+ "name": "wooden fence",
+ "description": "A low wooden fence.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "wall"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "fence",
+   "elevation": 0,
+   "ring": [
+    "fence",
+    "grass",
+    "grass",
+    "fence",
+    "grass",
+    "grass"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

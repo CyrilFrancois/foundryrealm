@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "portal",
+ "description": "A stone arch filled with glowing violet light.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 8,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "........",
+     ".SYYYYS.",
+     ".SYYYYS.",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "........",
+     ".SSYYSS.",
+     ".SSYYSS.",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "........",
+     ".SSSSSS.",
+     ".SSSSSS.",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

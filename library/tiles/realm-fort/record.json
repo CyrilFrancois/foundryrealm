@@ -1,0 +1,31 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-fort",
+ "scale": "realm",
+ "category": "settlements",
+ "name": "fort",
+ "description": "A square timber fort with a palisade and a central tower.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "enterScene",
+  "scene": null
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

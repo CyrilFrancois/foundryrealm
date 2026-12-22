@@ -1,0 +1,33 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "bonfire",
+ "scale": "local",
+ "category": "lights",
+ "name": "bonfire",
+ "description": "A large stack of logs burning high.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "light",
+  "radius": 40,
+  "colour": "#ff7a1e",
+  "flicker": true
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

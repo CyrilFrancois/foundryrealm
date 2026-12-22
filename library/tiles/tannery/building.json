@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "tannery",
+ "description": "A low timber workshop with a wide thatched roof and an open side.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 1,
+   "storeyFt": 9,
+   "thickness": "thin",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "workshop"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "thatch",
+   "pitch": "low",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "sides"
+  },
+  "porch": {
+   "edge": 4,
+   "roofMaterial": "thatch"
+  }
+ }
+}

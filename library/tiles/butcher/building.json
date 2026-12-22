@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "butcher",
+ "description": "A one-storey stone butcher's shop with a tiled roof and a sign.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 1,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "shop"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "brick",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "street"
+  },
+  "sign": {
+   "edge": 4,
+   "material": "metal"
+  }
+ }
+}

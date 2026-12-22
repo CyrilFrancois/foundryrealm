@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "fort",
+ "description": "A square timber fort with a palisade and a central tower.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 6,
+    "rows": [
+     "........",
+     "........",
+     ".TTTTTT.",
+     ".T.TT.T.",
+     ".T.TT.T.",
+     ".T....T.",
+     ".TTTTTT.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 6,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...TT...",
+     "...TT...",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "..TTTT..",
+     "..TTTT..",
+     "..TTTT..",
+     "..TTTT..",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "..TTTT..",
+     "..T..T..",
+     "..T..T..",
+     "..TTTT..",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

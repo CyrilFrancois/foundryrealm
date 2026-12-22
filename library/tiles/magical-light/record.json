@@ -1,0 +1,33 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "magical-light",
+ "scale": "local",
+ "category": "lights",
+ "name": "magical light",
+ "description": "A floating glowing orb over a small stone base.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "light",
+  "radius": 30,
+  "colour": "#a9c8ff",
+  "flicker": false
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

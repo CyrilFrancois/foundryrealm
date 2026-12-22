@@ -1,0 +1,51 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "ford",
+ "scale": "local",
+ "category": "roads",
+ "name": "ford",
+ "description": "A shallow crossing where the road runs through the river.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road",
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "ford",
+   "elevation": 0,
+   "ring": [
+    "road",
+    "grass",
+    "water",
+    "road",
+    "grass",
+    "water"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

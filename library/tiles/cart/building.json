@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "cart",
+ "description": "A wooden hand cart with two wheels.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "....WW..",
+     "....WW..",
+     "....WW..",
+     "....WW..",
+     "....WW..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "....WW..",
+     ".TTTTTT.",
+     "...TTTT.",
+     ".TTTTTT.",
+     "....WW..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...TTTT.",
+     "...T..T.",
+     "...TTTT.",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

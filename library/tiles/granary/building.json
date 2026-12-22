@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "granary",
+ "description": "A tall timber granary on a stone base with a steep thatched roof.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 2,
+   "storeyFt": 10,
+   "thickness": "thick",
+   "trim": "stone"
+  },
+  "floors": [
+   {
+    "name": "threshing floor"
+   },
+   {
+    "name": "grain loft"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "thatch",
+   "pitch": "steep",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 5,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "sides"
+  }
+ }
+}

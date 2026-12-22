@@ -1,0 +1,66 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "town hall",
+ "description": "A two-storey stone hall with a slate roof, a bell tower and many windows.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 2,
+   "storeyFt": 11,
+   "thickness": "thick",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "assembly hall"
+   },
+   {
+    "name": "council chamber"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "dense",
+   "walls": "all"
+  },
+  "towers": [
+   {
+    "hex": 1,
+    "shape": "square",
+    "heightFt": 40,
+    "material": "stone",
+    "roof": "conical",
+    "roofMaterial": "slate"
+   }
+  ],
+  "stairs": {
+   "kind": "inside",
+   "edge": 0
+  }
+ }
+}

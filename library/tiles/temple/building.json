@@ -1,0 +1,61 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "temple",
+ "description": "A large stone temple with a tall slate roof, a tower and tall windows.",
+ "footprint": {
+  "hexes": 3,
+  "shape": 2
+ },
+ "streetWalls": [
+  3,
+  4,
+  7,
+  8,
+  12,
+  13
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 1,
+   "storeyFt": 14,
+   "thickness": "thick",
+   "trim": "stone"
+  },
+  "floors": [
+   {
+    "name": "nave"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "slate",
+   "pitch": "steep",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 7,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "regular",
+   "walls": "all"
+  },
+  "towers": [
+   {
+    "hex": 0,
+    "shape": "square",
+    "heightFt": 45,
+    "material": "stone",
+    "roof": "conical",
+    "roofMaterial": "slate"
+   }
+  ]
+ }
+}

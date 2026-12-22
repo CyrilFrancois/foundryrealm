@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "tunnel",
+ "scale": "local",
+ "category": "underground",
+ "name": "tunnel",
+ "description": "A tunnel through rock; it joins the next tunnel or road.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "road"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "tunnel",
+   "elevation": 0,
+   "ring": [
+    "tunnel",
+    "cavefloor",
+    "cavefloor",
+    "tunnel",
+    "cavefloor",
+    "cavefloor"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

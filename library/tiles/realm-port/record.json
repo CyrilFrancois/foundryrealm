@@ -1,0 +1,31 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-port",
+ "scale": "realm",
+ "category": "settlements",
+ "name": "port",
+ "description": "A port: houses by the water, a quay and two small boats.",
+ "attributes": {},
+ "movement": "open",
+ "behaviour": {
+  "type": "enterScene",
+  "scene": null
+ },
+ "model": {
+  "kind": "fixed",
+  "footprint": {
+   "hexes": 1,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "buildingWall"
+  },
+  "form": "matrix",
+  "building": "building.json",
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

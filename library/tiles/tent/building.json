@@ -1,0 +1,47 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "tent",
+ "description": "A large canvas tent on a timber frame with a pointed roof.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [
+  4,
+  5
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 1,
+   "storeyFt": 9,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "main room"
+   }
+  ],
+  "roof": {
+   "shape": "conical",
+   "material": "timber",
+   "pitch": "steep",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 4,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "none",
+   "walls": "all"
+  }
+ }
+}

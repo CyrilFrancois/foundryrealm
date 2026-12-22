@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "realm-sea",
+ "scale": "realm",
+ "category": "realm-water",
+ "name": "sea",
+ "description": "Deep open sea.",
+ "attributes": {},
+ "movement": "swim",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "water"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "sea",
+   "elevation": 0,
+   "ring": [
+    "sea",
+    "sea",
+    "sea",
+    "sea",
+    "sea",
+    "sea"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

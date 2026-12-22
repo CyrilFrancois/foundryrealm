@@ -1,0 +1,53 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "sawmill",
+ "description": "A long timber mill with a shingle roof and a wide open front.",
+ "footprint": {
+  "hexes": 2,
+  "shape": 0
+ },
+ "streetWalls": [
+  3,
+  4,
+  8,
+  9
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "timber",
+   "floors": 1,
+   "storeyFt": 12,
+   "thickness": "thin",
+   "trim": "timber"
+  },
+  "floors": [
+   {
+    "name": "sawing floor"
+   }
+  ],
+  "roof": {
+   "shape": "gable",
+   "material": "timber",
+   "pitch": "medium",
+   "overhang": 1,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 8,
+   "material": "timber"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "sides"
+  },
+  "porch": {
+   "edge": 8,
+   "roofMaterial": "timber"
+  }
+ }
+}

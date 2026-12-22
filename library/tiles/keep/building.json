@@ -1,0 +1,67 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "keep",
+ "description": "A massive three-storey stone keep with a flat roof and a corner tower.",
+ "footprint": {
+  "hexes": 3,
+  "shape": 2
+ },
+ "streetWalls": [
+  3,
+  4,
+  7,
+  8,
+  12,
+  13
+ ],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "form": "parts",
+ "body": {
+  "walls": {
+   "material": "stone",
+   "floors": 3,
+   "storeyFt": 12,
+   "thickness": "thick",
+   "trim": "none"
+  },
+  "floors": [
+   {
+    "name": "great hall"
+   },
+   {
+    "name": "lord's chambers"
+   },
+   {
+    "name": "battlement level"
+   }
+  ],
+  "roof": {
+   "shape": "flat",
+   "material": "stone",
+   "pitch": "low",
+   "overhang": 0,
+   "ridge": "long"
+  },
+  "door": {
+   "edge": 7,
+   "material": "metal"
+  },
+  "windows": {
+   "rhythm": "sparse",
+   "walls": "all"
+  },
+  "towers": [
+   {
+    "hex": 2,
+    "shape": "round",
+    "heightFt": 48,
+    "material": "stone",
+    "roof": "crenellated",
+    "roofMaterial": "stone"
+   }
+  ]
+ }
+}

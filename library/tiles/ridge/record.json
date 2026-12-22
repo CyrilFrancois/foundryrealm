@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "ridge",
+ "scale": "local",
+ "category": "relief",
+ "name": "ridge",
+ "description": "A long rocky ridge.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "ridge",
+   "elevation": 2,
+   "ring": [
+    "ridge",
+    "ridge",
+    "ridge",
+    "ridge",
+    "ridge",
+    "ridge"
+   ],
+   "ringElevation": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    1
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

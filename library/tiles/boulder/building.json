@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "boulder",
+ "description": "One big round boulder.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..RRRR..",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     "..RRRR..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "........",
+     "..RRRR..",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     ".RRRRRR.",
+     "..RRRR..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "..RRRR..",
+     "..RRRR..",
+     "..RRRR..",
+     "..RRRR..",
+     "..RRRR..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...RR...",
+     "...RR...",
+     "...RR...",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

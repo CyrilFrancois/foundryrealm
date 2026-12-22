@@ -1,0 +1,48 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "pit",
+ "description": "A square pit with a rock rim and darkness inside.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "..RRRRR.",
+     "..RKKKR.",
+     "..RKKKR.",
+     "..RKKKR.",
+     "..RRRRR.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "........",
+     "..RRRRR.",
+     "..R...R.",
+     "..R...R.",
+     "..R...R.",
+     "..RRRRR.",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

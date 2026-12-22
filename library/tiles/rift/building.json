@@ -1,0 +1,62 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "rift",
+ "description": "A long dark crack in the ground with rock edges.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "..RRRRRR",
+     "RRRKKKKK",
+     "KKKKRRRR",
+     "RRRRR...",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "...R..R.",
+     "R.......",
+     ".......R",
+     "RR......",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "...R....",
+     "........",
+     "........",
+     "R.......",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

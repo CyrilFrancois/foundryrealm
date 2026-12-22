@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "bramble",
+ "description": "A low tangle of thorny brambles.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..W..W..",
+     ".W.WW.W.",
+     "..WEEW..",
+     ".WE..EW.",
+     "..WEWW..",
+     ".W.WW.W.",
+     "..W..W..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..E..W..",
+     ".W.EE.W.",
+     "..WEEW..",
+     ".WEFFEW.",
+     "..WEWW..",
+     ".W.EW.W.",
+     "..W..W..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..F..F..",
+     ".FEEEFF.",
+     ".FFEEFF.",
+     ".EFFFFE.",
+     ".FFEEFF.",
+     ".FEEEF..",
+     "..F..F..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "..FE.F..",
+     "...EF...",
+     "..FFFE..",
+     "..FE.F..",
+     "..F.E...",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

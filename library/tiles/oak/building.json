@@ -1,0 +1,104 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "oak",
+ "description": "A broad oak tree with a thick trunk and a wide round crown.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "...WW...",
+     "..WWWW..",
+     "..WWWW..",
+     "...WW...",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 5,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "...WW...",
+     "...WW...",
+     "........",
+     "........",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "..FFFF..",
+     ".FFFFFF.",
+     "FFFWWFFF",
+     "FFFWWFFF",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 3,
+    "rows": [
+     "...FF...",
+     "..FFFF..",
+     "FFFFFFFF",
+     "FFFFFFFF",
+     "FFFFFFFF",
+     "FFFFFFFF",
+     "FFFFFFFF",
+     "..FFFF..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "...FF...",
+     "..FFFF..",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     "..FFFF..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "...FF...",
+     "..FEEF..",
+     "..FEEF..",
+     "...FF...",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

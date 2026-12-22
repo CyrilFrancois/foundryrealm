@@ -1,0 +1,50 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "iron-railing",
+ "scale": "local",
+ "category": "walls",
+ "name": "iron railing",
+ "description": "An iron railing on a paved edge.",
+ "attributes": {},
+ "movement": "blocked",
+ "behaviour": {
+  "type": "none"
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [
+    "wall"
+   ],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "railing",
+   "elevation": 0,
+   "ring": [
+    "railing",
+    "plaza",
+    "plaza",
+    "railing",
+    "plaza",
+    "plaza"
+   ],
+   "ringElevation": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}

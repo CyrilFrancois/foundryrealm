@@ -1,0 +1,76 @@
+{
+ "format": "foundryrealm.building",
+ "version": 1,
+ "name": "bush",
+ "description": "A round green bush.",
+ "footprint": {
+  "hexes": 1,
+  "shape": 0
+ },
+ "streetWalls": [],
+ "scale": {
+  "ftPerHex": 10
+ },
+ "kind": "prop",
+ "form": "matrix",
+ "body": {
+  "layers": [
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "..FFFF..",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     "..FFFF..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 2,
+    "rows": [
+     "........",
+     "..FFFF..",
+     ".FFFFFF.",
+     "FFFFFFFF",
+     "FFFFFFFF",
+     "FFFFFFFF",
+     ".FFFFFF.",
+     "..FFFF..",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "..FFFF..",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     ".FFFFFF.",
+     "..FFFF..",
+     "........",
+     "........"
+    ]
+   },
+   {
+    "repeat": 1,
+    "rows": [
+     "........",
+     "........",
+     "........",
+     "..FFFF..",
+     "..FFFF..",
+     "..FFFF..",
+     "........",
+     "........",
+     "........"
+    ]
+   }
+  ]
+ }
+}

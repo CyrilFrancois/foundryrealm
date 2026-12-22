@@ -1,0 +1,49 @@
+{
+ "format": "foundryrealm.realmtile",
+ "version": 1,
+ "id": "cave-mouth",
+ "scale": "local",
+ "category": "relief",
+ "name": "cave mouth",
+ "description": "A dark opening in a rocky mound.",
+ "attributes": {},
+ "movement": "difficult",
+ "behaviour": {
+  "type": "enterScene",
+  "scene": null
+ },
+ "model": {
+  "kind": "terrain",
+  "footprint": {
+   "hexes": 7,
+   "shape": 0
+  },
+  "edges": {
+   "joins": [],
+   "otherwise": "ground"
+  },
+  "terrain": {
+   "word": "cavemouth",
+   "elevation": 1,
+   "ring": [
+    "rock",
+    "rock",
+    "rock",
+    "rock",
+    "rock",
+    "rock"
+   ],
+   "ringElevation": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "file": "model.glb",
+  "top": "top.png"
+ },
+ "madeBy": "shipped"
+}
