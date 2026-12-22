@@ -251,11 +251,17 @@ export async function createRealmScene({ name, shape, scale = "local", hexSize =
     grid: { type: CONST.GRID_TYPES.HEXODDR, size: realm.hexSize, distance: realm.distance, units: realm.units },
     navigation: true, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER },
     environment: { globalLight: { enabled: true } },
-    flags: { [MODULE_ID]: { realm: null }, [L3D]: { auto3d: true, enablePlayers: true, enableFogOfWar: false } },
+    // the realm is in the flag from the start: with no scene on the canvas Foundry draws a new scene at once, and every
+    // client must already see a FoundryRealm scene then (the GM's editor, each computer's Voxels / 2D choice; W299 run).
+    // syncRealm works from the placed tiles, not from this flag, and rewrites it whole after the build.
+    flags: { [MODULE_ID]: { realm }, [L3D]: { auto3d: true, enablePlayers: true, enableFogOfWar: false } },
   });
-  if (realm.shape.type === "image" && realm.shape.src) await scene.firstLevel?.update({ "background.src": realm.shape.src });
-  const r = await syncRealm(scene, realm, { force: true });
-  if (!r.ok) throw new Error(r.reason);
+  let r;
+  try {
+    if (realm.shape.type === "image" && realm.shape.src) await scene.firstLevel?.update({ "background.src": realm.shape.src });
+    r = await syncRealm(scene, realm, { force: true });
+    if (!r.ok) throw new Error(r.reason);
+  } catch (e) { await scene.delete().catch(() => {}); throw e; } // no half-built scene left behind
   if (activate) await scene.activate(); else await scene.view();
   return { scene, result: r };
 }
@@ -328,7 +334,13 @@ async function importDialog() {
 
 /* ------------------------------------------------ the panel ------------------------------------------------ */
 
+// `panel` is the open editor (null when closed). One RealmPanel instance lives for the whole session and every open or
+// close runs in order on `panelSteps`: two instances with the same id, or an open racing a close (a scene deleted while
+// the panel renders), left Foundry's registry pointing at the closed one and the editor never came back (W299 run).
 let panel = null;
+let panelInstance = null;
+let panelSteps = Promise.resolve();
+const panelStep = (fn) => (panelSteps = panelSteps.then(fn).catch((e) => console.warn(`${MODULE_ID} | panel`, e)));
 
 class RealmPanel extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
@@ -465,9 +477,13 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
 
 export async function openPanel() {
   if (!game.user.isGM) return null;
-  panel ??= new RealmPanel();
-  await panel.render({ force: true });
+  panel = panelInstance ??= new RealmPanel();
+  await panelStep(async () => { if (panel === panelInstance) await panelInstance.render({ force: true }); });
   return panel;
+}
+export async function closePanel() {
+  panel = null;
+  await panelStep(async () => { if (!panel && panelInstance?.rendered) await panelInstance.close(); });
 }
 export const getPanel = () => panel;
 
@@ -560,19 +576,25 @@ export function registerRealm() {
     if (view && !view.__foundryrealmRealm) { view.addEventListener("pointerdown", onCanvasPointer); view.__foundryrealmRealm = true; }
     if (!game.user.isGM) return;
     if (cv.scene && isRealmScene(cv.scene)) openPanel().catch((e) => console.warn(`${MODULE_ID} | panel`, e));
-    else panel?.close();
+    else closePanel();
   });
 
   // the panel stays docked left of the sidebar when the sidebar opens or closes, and goes with its scene
   Hooks.on("collapseSidebar", () => setTimeout(() => panel?.rendered && panel.setPosition(), 450));
-  Hooks.on("deleteScene", (scene) => { if (panel && (!canvas.scene || scene.id === canvas.scene.id)) panel.close(); });
+  Hooks.on("deleteScene", (scene) => { if (panel && (!canvas.scene || scene.id === canvas.scene.id)) closePanel(); });
+  // the editor follows the realm flag too: with no scene on the canvas, Foundry draws a new scene as soon as it is
+  // created, before syncRealm writes its flag, so canvasReady saw a plain scene and the editor never opened (W299 run)
+  Hooks.on("updateScene", (scene, change) => {
+    if (!game.user.isGM || scene.id !== canvas?.scene?.id || !foundry.utils.hasProperty(change, `flags.${MODULE_ID}`)) return;
+    if (isRealmScene(scene) && !panel) openPanel().catch((e) => console.warn(`${MODULE_ID} | panel`, e));
+  });
 
   // the editor button for the GM on a FoundryRealm scene (in the token tools)
   Hooks.on("getSceneControlButtons", (controls) => {
     if (!game.user.isGM || !isRealmScene(canvas?.scene) || !controls.tokens?.tools) return;
     const n = Object.keys(controls.tokens.tools).length;
     controls.tokens.tools.foundryrealmEditor = { name: "foundryrealmEditor", order: n + 2, title: "FOUNDRYREALM.Realm.Panel.Title",
-      icon: "fa-solid fa-chess-rook", button: true, onChange: () => (panel ? panel.close() : openPanel()) };
+      icon: "fa-solid fa-chess-rook", button: true, onChange: () => (panel ? closePanel() : openPanel()) };
   });
 }
 

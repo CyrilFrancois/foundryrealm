@@ -246,8 +246,9 @@ export function buildRealm(realm, lib, buildings, { isolate = null, ppc = 4 } = 
   const scene = buildScene(realmLayout(realm, lib, buildings), { seed: 1, isolate });
   const hexes = new Map();
   for (const [k, t] of scene.tiles) {
-    const mesh = meshRegion(scene, t.columns);
-    if (!mesh) continue;
+    const m0 = meshRegion(scene, t.columns);
+    if (!m0) continue;
+    const mesh = withHeight(m0, scene.v);
     const glb = toGLB(mesh, `hex ${k.replace(",", "_")}`);
     const raster = topRaster(scene, k, ppc);
     const rev = `${bytesHash(glb)}${bytesHash(raster.data).slice(0, 4)}`;
@@ -255,6 +256,31 @@ export function buildRealm(realm, lib, buildings, { isolate = null, ppc = 4 } = 
   }
   const gate = checkEdges([...scene.tiles.keys()].map((k) => tileJSON(scene, k)));
   return { scene, hexes, gate, ms: Date.now() - t0 };
+}
+
+/**
+ * 3D Canvas places a model with fillType « stretch » by scaling its height to the Tile's depth flag: depth / model
+ * height, with the height floored at 1e-5 (levels-3d-preview 10.6.10, Tile3D.initModel, read 2026-12-22). A flat hex
+ * inside the realm keeps only its top faces (its sides are hidden by its neighbours), so its height is 0 and it was
+ * stretched about 100 000 times into a tall white prism (W299 recorded run). Every hex model gets a height of at least
+ * one voxel: one zero-area triangle (two of its corners coincide, so it draws nothing) reaching one voxel below the
+ * top; the box, the Tile's elevation and its depth follow, so the scale is exactly 1.
+ * v: one voxel in canvas px (one voxel is v / 1000 in model units, gen/mesh.mjs).
+ */
+export function withHeight(mesh, v) {
+  if (mesh.bbox.depth > 0) return mesh;
+  const s = v / 1000, n = mesh.positions.length / 3;
+  const [x, y, z] = mesh.positions.subarray(0, 3);
+  const grow = (arr, extra) => { const o = new Float32Array(arr.length + extra.length); o.set(arr); o.set(extra, arr.length); return o; };
+  const c = [...mesh.colors.subarray(0, 3)];
+  const indices = n + 3 > 65535 ? new Uint32Array(mesh.indices.length + 3) : new Uint16Array(mesh.indices.length + 3);
+  indices.set(mesh.indices); indices.set([n, n + 1, n + 2], mesh.indices.length);
+  return { ...mesh,
+    positions: grow(mesh.positions, [x, y, z, x, y - s, z, x, y, z]),
+    normals: grow(mesh.normals, [0, 1, 0, 0, 1, 0, 0, 1, 0]),
+    colors: grow(mesh.colors, [...c, ...c, ...c]),
+    indices, triangles: mesh.triangles + 1,
+    bbox: { ...mesh.bbox, bottom: mesh.bbox.bottom - v, depth: v } };
 }
 
 /** The gate's mismatches that touch these hexes: [{ edge, rule, detail }]. */
