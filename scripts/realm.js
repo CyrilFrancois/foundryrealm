@@ -150,12 +150,17 @@ export async function syncRealm(scene, realm, { gateKeys = null, isolate = null,
 /** Walls round the blocked cells, one Region over the difficult ones; rewritten only when their shapes changed. */
 async function syncMovement(scene, realm, lib) {
   const m = R.movementShapes(realm, lib);
-  const sig = JSON.stringify(m);
+  // the wall data's own version is in the signature: walls written by an older version are rewritten once
+  const sig = JSON.stringify({ wallData: 2, ...m });
   const meta = scene.getFlag(MODULE_ID, "realmMovement");
   if (meta?.sig === sig) return { walls: m.walls.length, difficult: m.difficult.length, changed: false };
   const oldWalls = scene.walls.filter((w) => w.getFlag(MODULE_ID, "realmWall")).map((w) => w.id);
   if (oldWalls.length) await scene.deleteEmbeddedDocuments("Wall", oldWalls);
-  if (m.walls.length) await scene.createEmbeddedDocuments("Wall", m.walls.map((c) => ({ c, flags: { [MODULE_ID]: { realmWall: true } } })));
+  // 3D Canvas draws every Foundry wall as a tall 3D wall (its default style); the voxel models already show the house
+  // or the boulder, so these walls act (movement, sight) but are not drawn: wall style « none » (levels-3d-preview
+  // 10.6.10 wallStyleIdFor / WALL_STYLE_NONE, read 2026-12-22). Without it, white wall prisms stood round every
+  // blocked cell in voxels (W299 run).
+  if (m.walls.length) await scene.createEmbeddedDocuments("Wall", m.walls.map((c) => ({ c, flags: { [MODULE_ID]: { realmWall: true }, [L3D]: { wallStyle: "none" } } })));
   const oldRegions = scene.regions.filter((r) => r.getFlag(MODULE_ID, "realmDifficult")).map((r) => r.id);
   if (oldRegions.length) await scene.deleteEmbeddedDocuments("Region", oldRegions);
   if (m.difficult.length) {

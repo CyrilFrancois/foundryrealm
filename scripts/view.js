@@ -77,16 +77,9 @@ export async function applyResolutionDefault({ force = false } = {}) {
     await game.settings.set(L3D, "resolutionMultiplier", 0.5);
     // 3D Canvas applies this multiplier to Foundry's 2D renderer too (its canvasConfig hook at every start, and its
     // applyResolution on a change: pixi.resolution = 0.5 then pixi.resize; levels-3d-preview 10.6.10, read 2026-12-22).
-    // Changed while a scene is drawn, that left the 2D map drawn at half size in the top-left of the screen until the
-    // next start (W299 recorded run; at a start, canvasConfig sets it before the board exists). Once the 2D renderer has taken the new resolution (3D Canvas debounces it by
-    // 50 ms), Foundry's own resize handler puts the board back in step.
-    const target = (game.settings.get("core", "pixelRatioResolutionScaling") ? window.devicePixelRatio : 1) * 0.5;
-    const t0 = performance.now();
-    const settle = () => {
-      if (canvas?.app?.renderer?.resolution === target) return window.dispatchEvent(new Event("resize"));
-      if (performance.now() - t0 < 2000) requestAnimationFrame(settle);
-    };
-    requestAnimationFrame(settle);
+    // OPEN DEFECT (W299 runs, 2026-12-22): with it, the 2D map's background and tiles are drawn at half size in the
+    // top-left while the grid outline is full size. A resize event and a canvas.draw() after the change both failed to
+    // cure it; whether it also happens when 0.5 is already set at start is not known. Handover: TODOLIST, phase 5d part 2.
   }
   const rec = { at: Date.now(), renderer, integrated, applied };
   await game.settings.set(MODULE_ID, "resolutionDefault", rec);
