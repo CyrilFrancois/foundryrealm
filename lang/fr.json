@@ -146,6 +146,34 @@
       "Done": "{name} : niveau {level} construit en {s} s.",
       "Unchanged": "{name} : Claude a rendu le bâtiment déjà en place ; le niveau {level} reste.",
       "Failed": "{name} : non construit ({error}). Le bâtiment précédent reste."
+    },
+    "View": {
+      "Tool": "Voxels / carte 2D (mémorisé sur cet ordinateur)",
+      "No3D": "3D Canvas n'est pas actif : cette scène montre sa carte 2D.",
+      "Now2D": "Carte 2D : cet ordinateur la garde pour les villages en voxels jusqu'à ce que vous rebasculiez.",
+      "NowVoxels": "Vue en voxels : cet ordinateur la garde pour les villages en voxels jusqu'à ce que vous rebasculiez.",
+      "Setting": {
+        "Name": "Villages en voxels : affichage",
+        "Hint": "Voxels (3D Canvas) ou la carte 2D du plan, pour cet ordinateur seulement. Choisissez 2D sur une machine faible : les modèles 3D ne sont alors pas chargés.",
+        "Voxels": "Voxels (3D)",
+        "2D": "Carte 2D"
+      }
+    },
+    "Card": {
+      "Level": "Niveau",
+      "Size": "Taille",
+      "SizeValue": "{hexes} hex, environ {area} {units}²",
+      "Walls": "Murs",
+      "Roof": "Toit",
+      "Floors": "Étages",
+      "OpenJournal": "Ouvrir son journal",
+      "NoJournal": "Aucun journal n'est encore lié à ce bâtiment.",
+      "NoDescription": "Pas encore de description.",
+      "LinkJournal": "Journal ouvert par un clic",
+      "None": "(aucun)",
+      "Linked": "Lien de journal enregistré.",
+      "Missing": "Ce journal n'existe plus.",
+      "NoAccess": "Vous ne pouvez pas voir ce journal."
     }
   }
 }

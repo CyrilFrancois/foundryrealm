@@ -146,6 +146,34 @@
       "Done": "{name}: level {level} built in {s} s.",
       "Unchanged": "{name}: Claude gave the building it already has; level {level} stays.",
       "Failed": "{name}: not built ({error}). The previous building stays."
+    },
+    "View": {
+      "Tool": "Voxels / 2D map (remembered on this computer)",
+      "No3D": "3D Canvas is not active: this scene shows its 2D map.",
+      "Now2D": "2D map: this computer keeps it for voxel villages until you switch back.",
+      "NowVoxels": "Voxel view: this computer keeps it for voxel villages until you switch back.",
+      "Setting": {
+        "Name": "Voxel villages: view",
+        "Hint": "Voxels (3D Canvas) or the 2D layout map, for this computer only. Choose 2D on a weak machine: the 3D models are then not loaded.",
+        "Voxels": "Voxels (3D)",
+        "2D": "2D map"
+      }
+    },
+    "Card": {
+      "Level": "Level",
+      "Size": "Size",
+      "SizeValue": "{hexes} hex(es), about {area} sq {units}",
+      "Walls": "Walls",
+      "Roof": "Roof",
+      "Floors": "Storeys",
+      "OpenJournal": "Open its journal",
+      "NoJournal": "No journal linked to this building yet.",
+      "NoDescription": "No description yet.",
+      "LinkJournal": "Journal a click opens",
+      "None": "(none)",
+      "Linked": "Journal link saved.",
+      "Missing": "That journal no longer exists.",
+      "NoAccess": "You cannot see that journal."
     }
   }
 }

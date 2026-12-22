@@ -19,6 +19,8 @@ import { registerVillage, getVillage, validateVillage, setVillageMap, getEstabli
 import { registerVoxel, readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, swapVoxelChunks } from "./voxel.js";
 import { layoutHash } from "./voxel-hash.js";
 import { registerBuilding, requestBuild, buildQueue } from "./building.js";
+import { registerView, toggleView, currentView, isIntegratedGPU, applyResolutionDefault, tokenScale, isVoxelVillage } from "./view.js";
+import { registerCard, buildingCard, buildingAtPoint, cardData, voxelPointAt } from "./card.js";
 
 const MODULE_ID = "foundryrealm";
 const PIN_TOOL = "foundryrealm-pin";
@@ -358,6 +360,8 @@ function onCanvasPointerDown(event) {
 registerVillage(); // phase 2: the village layer, its scene controls and hooks (village.js)
 registerVoxel(); // phase 3: « Build voxel scene » in the village tools, after them (voxel.js)
 registerBuilding(); // phase 4: the GM sees each « Describe / rebuild » request's progress (building.js)
+registerView(); // phase 5: voxels or 2D per client, render resolution 0.5 on integrated graphics, tokens at the map's scale (view.js)
+registerCard(); // phase 5: a double-click on a building opens its card, in 2D and in voxels (card.js)
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "realmSceneId", { scope: "world", config: false, type: String, default: "" });
@@ -447,6 +451,9 @@ Hooks.once("ready", () => {
     // Phase 3 (0.3.0): voxel scenes through 3D Canvas (voxel.js).
     readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, layoutHash,
     // Phase 4: buildings from the GM's description (building.js; the generator is the local watcher, voxel/foundry/watch.mjs).
-    requestBuild, buildQueue, setBuildingLevel, restoreBuildingLevel, revertBuildingLevel, swapVoxelChunks };
+    requestBuild, buildQueue, setBuildingLevel, restoreBuildingLevel, revertBuildingLevel, swapVoxelChunks,
+    // Phase 5: how each client sees a voxel village (view.js).
+    toggleView, currentView, isIntegratedGPU, applyResolutionDefault, tokenScale, isVoxelVillage,
+    buildingCard, buildingAtPoint, cardData, voxelPointAt };
   console.log(`${MODULE_ID} | ready | user ${game.user.name} | GM ${game.user.isGM}`);
 });

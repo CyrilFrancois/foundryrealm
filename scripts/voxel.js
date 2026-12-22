@@ -120,8 +120,14 @@ export async function placeVoxelScene(scene, manifest, { mode = "chunks", base =
   // the 3D view's own setting is remembered the first time, so « Remove » gives the GM back what they had
   const prev = scene.getFlag(MODULE_ID, "voxelScene");
   const prevAuto3d = prev ? prev.prevAuto3d : (scene.getFlag(L3D, "auto3d") ?? false);
-  await scene.update({ [`flags.${L3D}.auto3d`]: true,
-    [`flags.${MODULE_ID}.voxelScene`]: { mode, layoutHash: manifest.layoutHash, placedAt: Date.now(), prevAuto3d } });
+  // phase 5: the players see the voxels too (3D Canvas opens a scene for players only with its « enablePlayers »)
+  const prevPlayers = prev ? (prev.prevPlayers ?? false) : (scene.getFlag(L3D, "enablePlayers") ?? false);
+  // 3D Canvas's fog of war cuts a round hole in the voxels around a player's controlled token (W291, seen on
+  // 2026-12-21, gone with the fog off): a village is not explored, so the fog is off while the voxels stand.
+  // null = the GM never set it (3D Canvas's default, on), given back as « unset ».
+  const prevFog = prev ? (prev.prevFog ?? null) : (scene.getFlag(L3D, "enableFogOfWar") ?? null);
+  await scene.update({ [`flags.${L3D}.auto3d`]: true, [`flags.${L3D}.enablePlayers`]: true, [`flags.${L3D}.enableFogOfWar`]: false,
+    [`flags.${MODULE_ID}.voxelScene`]: { mode, layoutHash: manifest.layoutHash, placedAt: Date.now(), prevAuto3d, prevPlayers, prevFog } });
   return { placed: created.length, mode, triangles: items.reduce((s, it) => s + (it.triangles ?? 0), 0) };
 }
 
@@ -130,7 +136,10 @@ export async function removeVoxelScene(scene) {
   const ids = voxelTiles(scene).map((x) => x.id);
   if (ids.length) await scene.deleteEmbeddedDocuments("Tile", ids);
   const prevAuto3d = scene.getFlag(MODULE_ID, "voxelScene")?.prevAuto3d ?? false;
-  await scene.update({ [`flags.${L3D}.auto3d`]: prevAuto3d,
+  const prevPlayers = scene.getFlag(MODULE_ID, "voxelScene")?.prevPlayers ?? false;
+  const prevFog = scene.getFlag(MODULE_ID, "voxelScene")?.prevFog ?? null;
+  await scene.update({ [`flags.${L3D}.auto3d`]: prevAuto3d, [`flags.${L3D}.enablePlayers`]: prevPlayers,
+    [`flags.${L3D}.enableFogOfWar`]: prevFog === null ? new foundry.data.operators.ForcedDeletion() : prevFog,
     [`flags.${MODULE_ID}.voxelScene`]: new foundry.data.operators.ForcedDeletion() });
   return ids.length;
 }

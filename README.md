@@ -119,10 +119,27 @@ underneath and the Tiles have no 2D image. The meshes are not made by the module
 local generator kept outside this repository, so the tool works only where that generator has been run (no tiles →
 the dialog says so; tiles from an older layout → it says so and asks before placing them). « Remove » deletes only
 these Tiles and gives back the scene's 3D setting as it was.
-**Frame rate.** On integrated graphics, set 3D Canvas's render resolution to 0.5 (3D Canvas settings, « Resolution
-Multiplier »): on a PC with an integrated AMD Radeon the whole village ran at 23–33 fps at full resolution
-(under 30 fps at « verylow » for every hex size) and 45–56 fps at 0.5, the same as the map alone. With a stronger graphics chip, keep full resolution.
-API (GM): `readVoxelManifest(scene)`, `voxelFreshness(layout, manifest)`, `placeVoxelScene(scene, manifest, {mode, base})`,
+Placing a voxel scene also opens it in 3D for players (3D Canvas's « enable for players ») and turns 3D Canvas's fog of
+war off on it (the fog cut a round hole in the voxels around a player's token); « Remove » gives both back as they were.
+
+**Frame rate.** On a computer with integrated graphics, the module sets 3D Canvas's render resolution (« Resolution
+Multiplier ») to 0.5 once, on its first visit; a player can change it back in Configure Settings › 3D Canvas › « Configure Graphics » › Resolution Multiplier. On a PC with an
+integrated AMD Radeon the whole play-test village (690 hexes, 61 buildings) ran at 55 fps at 0.5 and 21 fps at full
+resolution. With a stronger graphics chip, keep full resolution.
+
+**Voxels or the 2D map, per computer.** On a voxel village every user gets a button in the token tools, « Voxels / 2D
+map (remembered on this computer) ». In 2D the 3D models are not loaded at all, so a weak machine can follow the same
+scene on its flat map. The choice is a client setting (« Voxel villages: view »), kept after a reload.
+
+**The building card.** A double-click on a building (on its voxels in 3D, inside its hexes on the 2D map) opens its card
+for everyone: description, level, size, walls, roof, storeys, « Open its journal » when one is linked, and a button for
+each map note standing on its hexes. The GM's card also links a journal and offers « Describe / rebuild » and
+« Restore ». A token or a map note keeps its own double-click.
+
+**Scale.** On a village scene whose grid is not 5 ft per hex (the play-test village: 10 ft per 400 px hex), a new token is sized
+from its 5 ft squares (a Medium character is half a hex) and pf2e's « link to actor size » is turned off for it.
+API: `toggleView()`, `currentView()`, `buildingCard(scene, establishment)`, `buildingAtPoint(scene, {x, y})`, `cardData(scene, establishment)`,
+`tokenScale(scene, w, h)`, `isVoxelVillage(scene)`. API (GM): `readVoxelManifest(scene)`, `voxelFreshness(layout, manifest)`, `placeVoxelScene(scene, manifest, {mode, base})`,
 `removeVoxelScene(scene)`, `voxelTiles(scene)`, `tileBox(bbox)`, `layoutHash(layout)`.
 
 **Buildings from a description (on main, not released).** In the Establishments list each building gains

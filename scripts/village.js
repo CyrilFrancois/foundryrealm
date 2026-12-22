@@ -94,6 +94,7 @@ export function validateVillage(v) {
     if (e.anchor !== undefined && !(e.anchor && Number.isFinite(e.anchor.x) && Number.isFinite(e.anchor.y))) err.push(`${at}.anchor must hold numbers x, y when present`);
     if (!isInt(e.level) || e.level < 1) err.push(`${at}.level must be an integer >= 1`);
     if (!isInt(e.rotation) || e.rotation < 0 || e.rotation > 5) err.push(`${at}.rotation must be 0 to 5 (60° steps)`);
+    if (e.journal !== undefined && (typeof e.journal !== "string" || !e.journal)) err.push(`${at}.journal must be a document UUID when present`);
     if (!Array.isArray(e.footprint)) err.push(`${at}.footprint must be a list`);
     else {
       const own = new Set();
@@ -366,8 +367,8 @@ function findEst(v, id) {
   return e;
 }
 
-/** Rename an establishment, set its description, rotation (0-5) or level (an assets entry is added for a new level). */
-export async function updateEstablishment(scene, id, { name, description, rotation, level } = {}) {
+/** Rename an establishment, set its description, rotation (0-5), level (an assets entry is added for a new level) or linked journal. */
+export async function updateEstablishment(scene, id, { name, description, rotation, level, journal } = {}) {
   return mutate(scene, (v) => {
     const e = findEst(v, id);
     // Any GM edit makes a mask building the GM's: a mask rerun then keeps it whole (its anchor stops a duplicate),
@@ -376,6 +377,8 @@ export async function updateEstablishment(scene, id, { name, description, rotati
     if (name !== undefined) e.name = String(name).trim();
     if (description !== undefined) e.description = String(description ?? "").trim();
     if (rotation !== undefined) e.rotation = ((Math.round(Number(rotation)) % 6) + 6) % 6;
+    // phase 5: the journal page a click on the building opens (a UUID; empty unlinks it)
+    if (journal !== undefined) { if (journal) e.journal = String(journal); else delete e.journal; }
     if (level !== undefined) {
       e.level = Math.round(Number(level));
       e.assets[String(e.level)] ??= { image2d: "", floors: [] };
@@ -713,6 +716,8 @@ export function buildLayout(scene) {
       background: scene.firstLevel?.background?.src ?? null },
     grid: { type: grid.type, typeName, size: grid.size, sizeX: grid.sizeX, sizeY: grid.sizeY,
       columns: !!grid.columns, even: !!grid.even, axial: "q, r = HexagonalGrid#offsetToCube({i, j}); s = -q - r" },
+    // D-31: one scale for tokens, rulers and voxels, the scene's own grid (feet per hex / px per hex)
+    scale: { ftPerPx: grid.distance / grid.size, distance: grid.distance, units: grid.units ?? "" },
     terrains: TERRAINS,
     layout: v.layout ?? null,
     hexes,
@@ -733,6 +738,7 @@ export function validateLayout(L) {
   if (!L.grid || !isHexGridType(L.grid.type) || !isInt(L.grid.size)) err.push("grid must hold a hex type and an integer size");
   if (!Array.isArray(L.hexes) || !L.hexes.length) err.push("hexes must be a non-empty list");
   if (!Array.isArray(L.establishments)) err.push("establishments must be a list");
+  if (L.scale !== undefined && !(Number(L.scale?.ftPerPx) > 0)) err.push("scale.ftPerPx must be a positive number (grid distance / grid size)");
   if (err.length) return err;
   const vocab = new Set((L.terrains ?? TERRAINS).map((x) => x.terrain));
   const at = new Map();
