@@ -323,6 +323,18 @@
         "Verdict": "Why the file was refused",
         "Edges": "Refused: built alone it leaves {n} mismatched edge(s) ({what})."
       }
+    },
+    "Background": {
+      "Setting": {
+        "Name": "Background picture size",
+        "Hint": "The largest side, in pixels, this computer loads for the background picture of a FoundryRealm or village scene. A smaller picture uses less memory and looks softer when zoomed in. Automatic: 4096 px on integrated graphics, the full picture on a graphics card. Reloads Foundry.",
+        "auto": "Automatic",
+        "0": "Full picture",
+        "6000": "6000 px",
+        "4096": "4096 px",
+        "3072": "3072 px",
+        "2048": "2048 px"
+      }
     }
   }
 }

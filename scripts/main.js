@@ -20,6 +20,7 @@ import { registerVoxel, readVoxelManifest, voxelFreshness, placeVoxelScene, remo
 import { layoutHash } from "./voxel-hash.js";
 import { registerBuilding, requestBuild, buildQueue } from "./building.js";
 import { registerView, toggleView, currentView, isIntegratedGPU, applyResolutionDefault, tokenScale, isVoxelVillage } from "./view.js";
+import { registerBackgroundCap, backgroundCap, capLog } from "./background-cap.js";
 import { registerCard, buildingCard, buildingAtPoint, cardData, voxelPointAt } from "./card.js";
 import { registerRealm, createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, realmCore,
   setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary } from "./realm.js";
@@ -364,6 +365,7 @@ registerVoxel(); // phase 3: « Build voxel scene » in the village tools, after
 registerBuilding(); // phase 4: the GM sees each « Describe / rebuild » request's progress (building.js)
 registerView(); // phase 5: voxels or 2D per client, render resolution 0.5 on integrated graphics, tokens at the map's scale (view.js)
 registerRealm(); // phase 5d: FoundryRealm scenes, the GM's editor panel, building in the browser (realm.js)
+registerBackgroundCap(); // D-41: each computer caps the background picture it loads for FoundryRealm and village scenes (background-cap.js)
 registerCard(); // phase 5: a double-click on a building opens its card, in 2D and in voxels (card.js)
 
 Hooks.once("init", () => {
@@ -447,6 +449,8 @@ Hooks.on("deleteNote", (note, _options, userId) => {
 Hooks.once("ready", () => {
   game.modules.get(MODULE_ID).api = { setRealmMap, getRealmScene, createPin, getPins, renamePin, setPinVisible,
     isPinVisible, deletePin, openPin,
+    // D-41: the background picture cap of this computer (background-cap.js)
+    backgroundCap, capLog,
     // Phase 2 (0.2.0): village hex maps (village.js).
     setVillageMap, getVillage, validateVillage, getEstablishments, getHex, establishmentAt, createEstablishment,
     updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown, hexAtPoint, hexCenter,

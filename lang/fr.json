@@ -323,6 +323,18 @@
         "Verdict": "Pourquoi le fichier est refusé",
         "Edges": "Refusé : seule, elle laisse {n} bord(s) discordant(s) ({what})."
       }
+    },
+    "Background": {
+      "Setting": {
+        "Name": "Taille de l'image de fond",
+        "Hint": "Le plus grand côté, en pixels, que cet ordinateur charge pour l'image de fond d'une scène FoundryRealm ou d'un village. Une image plus petite prend moins de mémoire et paraît plus floue de près. Automatique : 4096 px sur une puce graphique intégrée, l'image entière sur une carte graphique. Recharge Foundry.",
+        "auto": "Automatique",
+        "0": "Image entière",
+        "6000": "6000 px",
+        "4096": "4096 px",
+        "3072": "3072 px",
+        "2048": "2048 px"
+      }
     }
   }
 }
