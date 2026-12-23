@@ -23,7 +23,7 @@ import { registerView, toggleView, currentView, isIntegratedGPU, applyResolution
 import { registerBackgroundCap, backgroundCap, capLog } from "./background-cap.js";
 import { registerCard, buildingCard, buildingAtPoint, cardData, voxelPointAt } from "./card.js";
 import { registerRealm, createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, realmCore,
-  setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary } from "./realm.js";
+  setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex } from "./realm.js";
 
 const MODULE_ID = "foundryrealm";
 const PIN_TOOL = "foundryrealm-pin";
@@ -458,7 +458,7 @@ Hooks.once("ready", () => {
     // Phase 5d part 1: FoundryRealm scenes and the GM's editor (realm.js, realm-core.js; the generator in voxel-core/).
     realm: { createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, core: realmCore,
       // Phase 5d part 2 (D-40): level, character size and voxel toggle; enter / back; New tile; import a layout scene.
-      setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary },
+      setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex },
     // Phase 3 (0.3.0): voxel scenes through 3D Canvas (voxel.js).
     readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, layoutHash,
     // Phase 4: buildings from the GM's description (building.js; the generator is the local watcher, voxel/foundry/watch.mjs).

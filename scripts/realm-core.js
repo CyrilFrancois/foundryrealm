@@ -10,11 +10,11 @@
 // The voxels are built HERE, in the GM's browser, by the phase 3-5c generator itself (./voxel-core/, a byte copy of
 // FoundryRealm/voxel/ checked by `npm test`), so a placed tile needs no Node watcher on the server.
 
-import { buildScene } from "./voxel-core/gen/scene.mjs";
+import { buildScene, loadLayout } from "./voxel-core/gen/scene.mjs";
 import { makeGrid, cubeToPoint, hexOfPoint, DIRS, key } from "./voxel-core/gen/hex.mjs";
 import { meshRegion } from "./voxel-core/gen/mesh.mjs";
 import { toGLB } from "./voxel-core/gen/export.mjs";
-import { tileJSON, bytesHash } from "./voxel-core/gen/tile.mjs";
+import { tileJSON, bytesHash, chunkGroups, rebuildSet, CHUNK_HEXES } from "./voxel-core/gen/tile.mjs";
 import { checkEdges } from "./voxel-core/check/edge-core.mjs";
 import { PALETTE } from "./voxel-core/gen/palette.mjs";
 
@@ -243,16 +243,18 @@ export function realmLayout(realm, lib, buildings) {
 /* ------------------------------------------------ build ------------------------------------------------ */
 
 /** One hex's top picture from its voxel columns: RGBA, ppc px per voxel column, north up, height-shaded (D-37). */
-export function topRaster(scene, k, ppc = 4) {
-  const t = scene.tiles.get(k);
+export function topRaster(scene, k, ppc = 4) { return topRasterOf(scene, scene.tiles.get(k).columns, ppc); }
+
+/** The top picture of any set of columns (one hex, or a chunk of hexes whose box is its mesh's: void columns left out). */
+export function topRasterOf(scene, columns, ppc = 4) {
   let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
-  for (const c of t.columns) { a0 = Math.min(a0, c.a); b0 = Math.min(b0, c.b); a1 = Math.max(a1, c.a); b1 = Math.max(b1, c.b); }
+  for (const c of columns) { a0 = Math.min(a0, c.a); b0 = Math.min(b0, c.b); a1 = Math.max(a1, c.a); b1 = Math.max(b1, c.b); }
   const nx = a1 - a0 + 1, ny = b1 - b0 + 1, W = nx * ppc, H = ny * ppc;
   const data = new Uint8ClampedArray(W * H * 4);
   const rgb = new Map(PALETTE.map((e) => { const n = parseInt(e.rgb.slice(1), 16); return [e.id, [(n >> 16) & 255, (n >> 8) & 255, n & 255]]; }));
   const top = scene.opts.maxHeight;
   const topAt = (a, b) => { const o = scene.columns.get(scene.colKey(a, b)); if (!o?.voxels) return null; let y = o.voxels.length - 1; while (y >= 0 && !o.voxels[y]) y--; return y + 1; };
-  for (const c of t.columns) {
+  for (const c of columns) {
     let y = c.voxels.length - 1;
     while (y >= 0 && !c.voxels[y]) y--;
     if (y < 0) continue;
@@ -271,27 +273,84 @@ export function topRaster(scene, k, ppc = 4) {
   return { width: W, height: H, data, box: { x: a0 * scene.v, y: b0 * scene.v, width: nx * scene.v, height: ny * scene.v } };
 }
 
+const enc = new TextEncoder();
+export { CHUNK_HEXES };
+
 /**
- * Build the whole realm in this browser: the scene's voxels (one generator pass, so every hex is exactly what a whole
- * build makes), each hex's mesh (.glb), top picture and revision, and the edge gate over every hex.
- * opts.isolate: one hex built as if it had no neighbours (the planted mismatch the gate must catch).
- * Returns { scene, hexes: Map(k → { glb, mesh, raster, rev }), gate: { edges, mismatches, badEdges, violations }, ms }.
+ * What the Tiles of a scene were built FROM, besides its realm: the module version, every library entry (shipped and
+ * the world's GM tiles) and the chunk size. An incremental build trusts the stored realm as « what the Tiles show »
+ * only when this signature is the stored one (a module update or a changed library tile rebuilds the whole scene).
  */
-export function buildRealm(realm, lib, buildings, { isolate = null, ppc = 4 } = {}) {
-  const t0 = Date.now();
-  const scene = buildScene(realmLayout(realm, lib, buildings), { seed: 1, isolate });
-  const hexes = new Map();
-  for (const [k, t] of scene.tiles) {
-    const m0 = meshRegion(scene, t.columns);
-    if (!m0) continue;
-    const mesh = withHeight(m0, scene.v);
-    const glb = toGLB(mesh, `hex ${k.replace(",", "_")}`);
-    const raster = topRaster(scene, k, ppc);
-    const rev = `${bytesHash(glb)}${bytesHash(raster.data).slice(0, 4)}`;
-    hexes.set(k, { glb, mesh, raster, rev });
+export function buildSignature(version, lib) {
+  const entries = [...lib.values()].map((e) => JSON.stringify(e)).sort();
+  return bytesHash(enc.encode(JSON.stringify({ version, chunk: CHUNK_HEXES, entries })));
+}
+const sceneSig = (s) => JSON.stringify({ v: s.v, baseV: s.baseV, opts: s.opts, grid: s.grid });
+
+/**
+ * The hexes whose generator input differs between two realms (null: the whole scene must be built again: another
+ * grid, other hexes, or a scene-wide height that moved). Read from the generator's own input (realmLayout), not from
+ * the edited cells, so an autotiled neighbour that changes with the edit is in it.
+ */
+export function layoutChanges(prevRealm, realm, lib, buildings) {
+  const A = loadLayout(realmLayout(prevRealm, lib, buildings)), B = loadLayout(realmLayout(realm, lib, buildings));
+  if (JSON.stringify(A.grid) !== JSON.stringify(B.grid) || A.hexes.size !== B.hexes.size) return null;
+  for (const k of B.hexes.keys()) if (!A.hexes.has(k)) return null;
+  // scene-wide heights (gen/scene.mjs sceneHeights) read every hex: built with no hex, so it costs little
+  if (sceneSig(buildScene(A, { seed: 1, only: new Set() })) !== sceneSig(buildScene(B, { seed: 1, only: new Set() }))) return null;
+  const changed = new Set();
+  for (const [k, h] of B.hexes) if (JSON.stringify(h) !== JSON.stringify(A.hexes.get(k))) changed.add(k);
+  for (const L of [A, B]) {
+    const other = L === A ? B : A;
+    for (const [id, e] of L.establishments) if (JSON.stringify(e) !== JSON.stringify(other.establishments.get(id))) for (const f of e.footprint) changed.add(key(f.q, f.r));
   }
-  const gate = checkEdges([...scene.tiles.keys()].map((k) => tileJSON(scene, k)));
-  return { scene, hexes, gate, ms: Date.now() - t0 };
+  return { changed, layout: B };
+}
+
+/**
+ * Build the realm in this browser (D-38), merged by chunk (D-42.1): the scene's voxels (one generator pass, so every
+ * hex is exactly what a whole build makes), one mesh (.glb), top picture and revision per chunk of CHUNK_HEXES ×
+ * CHUNK_HEXES hexes (gen/tile.mjs, the phase 3 builder's own chunks), and the edge gate over every hex built.
+ * opts.isolate: one hex built as if it had no neighbours (the planted mismatch the gate must catch).
+ * opts.prev: the realm the scene holds now. Given, only the chunks the change can reach are built (gen/tile.mjs
+ *   rebuildSet: the changed hexes, their neighbours, and the chunks of the hexes beside those); each is byte-identical
+ *   to the same chunk of a whole build (tested). A change that moves the whole scene falls back to a whole build.
+ * Returns { scene, chunks: Map(id → { keys, glb, mesh, raster, rev, hexRevs } | { keys, mesh: null }),
+ *   hexes: Map(k → { rev, chunk }), top(k) → one hex's picture, partial: Set of chunk ids built | null (all),
+ *   gate: { edges, mismatches, badEdges, violations }, ms }.
+ */
+export function buildRealm(realm, lib, buildings, { isolate = null, ppc = 4, prev = null, chunk = CHUNK_HEXES } = {}) {
+  const t0 = Date.now();
+  const diff = prev ? layoutChanges(prev, realm, lib, buildings) : null;
+  const layout = diff?.layout ?? loadLayout(realmLayout(realm, lib, buildings));
+  let groups, partial = null, only = null;
+  if (diff) {
+    const set = rebuildSet(layout, [...diff.changed, ...(isolate ? [isolate] : [])], chunk);
+    partial = set.chunkIds; only = set.only;
+    groups = new Map([...set.chunkIds].map((id) => [id, set.all.get(id)]));
+  }
+  const scene = buildScene(layout, { seed: 1, isolate, ...(only ? { only } : {}) });
+  groups ??= chunkGroups(scene, [...scene.tiles.keys()], chunk);
+  const hexes = new Map();
+  const json = new Map();
+  for (const k of scene.tiles.keys()) { const j = tileJSON(scene, k); json.set(k, j); hexes.set(k, { rev: bytesHash(enc.encode(JSON.stringify(j))) }); }
+  const chunks = new Map();
+  for (const id of [...groups.keys()].sort()) {
+    const keys = groups.get(id);
+    for (const k of keys) hexes.get(k).chunk = id;
+    const cols = keys.flatMap((k) => scene.tiles.get(k).columns).filter((c) => c.voxels && c.voxels.some((x) => x));
+    const m0 = meshRegion(scene, cols);
+    if (!m0) { chunks.set(id, { keys, mesh: null }); continue; }
+    const mesh = withHeight(m0, scene.v);
+    const glb = toGLB(mesh, `chunk ${id}`);
+    const raster = topRasterOf(scene, cols, ppc);
+    const rev = `${bytesHash(glb)}${bytesHash(raster.data).slice(0, 4)}`;
+    chunks.set(id, { keys, glb, mesh, raster, rev, hexRevs: Object.fromEntries(keys.map((k) => [k, hexes.get(k).rev])) });
+  }
+  // the gate over every hex built (each exactly as a whole build makes it): with prev, the rebuilt chunks and one ring
+  // round them, so every edge of a changed hex is in it
+  const gate = checkEdges([...json.values()]);
+  return { scene, chunks, hexes, partial, gate, top: (k) => topRaster(scene, k, ppc), ms: Date.now() - t0 };
 }
 
 /**

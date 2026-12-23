@@ -8,9 +8,10 @@
 //   Drag a card onto a cell, or click a card then a cell. R turns the selected cell, Delete clears it, Ctrl+Z undoes.
 // - Every change is built HERE (realm-core.js buildRealm, the generator's own code in voxel-core/): the whole scene in
 //   one pass, then the edge gate. A change that would leave a mismatched edge is refused and the scene keeps its
-//   previous state (the GM reads why). Otherwise each hex whose bytes changed is uploaded to the world's data
-//   (FilePicker.upload, GM only: foundryrealm-realm/<scene id>/) and its Tile updated in place: one Tile per cell,
-//   its texture the hex's top picture (the 2D view) and its 3D Canvas model the hex's mesh (the voxel view). Players
+//   previous state (the GM reads why). Otherwise each chunk whose bytes changed is uploaded to the world's data
+//   (FilePicker.upload, GM only: foundryrealm-realm/<scene id>/) and its Tile updated in place: one Tile per chunk of
+//   8 × 8 hexes (D-42.1, the phase 3 builder's chunks), its texture the chunk's top picture (the 2D view) and its 3D
+//   Canvas model the chunk's merged mesh (the voxel view); an edit builds only the chunks it can reach. Players
 //   see the change live, in both views, through Foundry's own document updates.
 // - Movement as data (D-1): « blocked » cells are ringed with core Walls, « difficult » cells form one core Region with
 //   the core « Modify Movement Cost » behaviour (Foundry 14.371 client/data/region-behaviors/increase-movement-cost.mjs,
@@ -100,59 +101,91 @@ async function pool(fns, n = 6) {
 
 /* ------------------------------------------------ build and sync ------------------------------------------------ */
 
-const hexTiles = (scene) => scene.tiles.filter((x) => x.getFlag(MODULE_ID, "realmHex"));
+// one Tile per chunk of hexes (D-42.1); scenes built before it hold one Tile per hex (flag realmHex), replaced whole
+const chunkTiles = (scene) => scene.tiles.filter((x) => x.getFlag(MODULE_ID, "realmChunk"));
+const legacyHexTiles = (scene) => scene.tiles.filter((x) => x.getFlag(MODULE_ID, "realmHex"));
+/** The Tile that draws hex k (its chunk's) and that hex's revision, or null. */
+export function tileOfHex(scene, k) {
+  const t = chunkTiles(scene).find((x) => x.getFlag(MODULE_ID, "realmChunk").hexes?.[k] !== undefined);
+  return t ? { tile: t, chunk: t.getFlag(MODULE_ID, "realmChunk").id, rev: t.getFlag(MODULE_ID, "realmChunk").hexes[k] } : null;
+}
 
 /**
- * Build the realm in this browser and bring the scene to it: upload the hexes whose bytes changed, update their Tiles
- * in place, rewrite the walls and the difficult Region when they changed, store the flag.
+ * Build the realm in this browser and bring the scene to it: upload the chunks whose bytes changed, update their Tiles
+ * in place, rewrite the walls and the difficult Region when they changed, store the flag. An edit builds only the
+ * chunks it can reach (the realm the scene holds is the « before », realm-core buildRealm prev); force builds all.
  * @param {object} o  { gateKeys: keys whose edges must be clean (null: every hex), isolate: planted mismatch (tests),
- *                      force: re-upload every hex }
- * @returns {{ok: boolean, reason?: string, uploaded: number, ms: object, gate: object}}
+ *                      force: build and upload every chunk, tops: hex keys whose own top picture to upload (GM tiles) }
+ * @returns {{ok: boolean, reason?: string, uploaded: number, chunksBuilt: number, partial: boolean, ms: object, gate: object, tops?: object}}
  */
-export async function syncRealm(scene, realm, { gateKeys = null, isolate = null, force = false } = {}) {
+export async function syncRealm(scene, realm, { gateKeys = null, isolate = null, force = false, tops = [] } = {}) {
   if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
   const t0 = performance.now();
   await needBuildings(realm);
+  const legacy = legacyHexTiles(scene).map((t) => t.id);
+  const placed = new Map(chunkTiles(scene).map((t) => [t.getFlag(MODULE_ID, "realmChunk").id, t]));
   const { lib, buildings } = await loadLibrary();
-  const b = R.buildRealm(realm, lib, buildings, { isolate });
+  // the stored realm is « what the Tiles show » only after a sync that finished, from this module and this library
+  // (realmBuild { sig, state }): a sync that died between its Tile writes and its flag write, or a module or library
+  // change, leaves another signature or « writing », and the next sync builds the whole scene
+  const sig = R.buildSignature(game.modules.get(MODULE_ID)?.version ?? "dev", lib);
+  const stored = scene.getFlag(MODULE_ID, "realmBuild");
+  const trusted = stored?.sig === sig && stored?.state === "done";
+  const before = !force && !legacy.length && placed.size && trusted ? getRealm(scene) : null;
+  if (before) await needBuildings(before);
+  const b = R.buildRealm(realm, lib, buildings, { isolate, prev: before });
   const t1 = performance.now();
   const bad = gateKeys ? R.mismatchesTouching(b.gate, gateKeys) : b.gate.badEdges.map((edge) => b.gate.violations.find((v) => v.edge === edge) ?? { edge });
-  if (bad.length) return { ok: false, reason: L("Refused", { n: bad.length, what: bad.slice(0, 3).map((v) => `${v.edge} ${v.rule ?? ""} ${v.detail ?? ""}`).join("; ") }), gate: b.gate, ms: { build: t1 - t0 } };
+  if (bad.length) return { ok: false, reason: L("Refused", { n: bad.length, what: bad.slice(0, 3).map((v) => `${v.edge} ${v.rule ?? ""} ${v.detail ?? ""}`).join("; ") }), gate: b.gate, ms: { build: Math.round(t1 - t0) } };
 
   const dir = `${DATA_DIR}/${scene.id}`;
   await ensureDir(dir);
   const g = scene.grid;
-  const placed = new Map(hexTiles(scene).map((t) => [t.getFlag(MODULE_ID, "realmHex").key, t]));
-  const todo = [...b.hexes].filter(([k, h]) => force || placed.get(k)?.getFlag(MODULE_ID, "realmHex").rev !== h.rev);
-  const files = await pool(todo.map(([k, h]) => async () => {
-    const name = `${k.replace(",", "_")}.${h.rev}`;
-    const [glb, png] = await Promise.all([upload(dir, `${name}.glb`, h.glb, "model/gltf-binary"), pngOf(h.raster).then((p) => upload(dir, `${name}.png`, p, "image/png"))]);
-    return { k, h, glb, png };
+  const drawn = [...b.chunks].filter(([, c]) => c.mesh);
+  const todo = drawn.filter(([id, c]) => force || legacy.length || placed.get(id)?.getFlag(MODULE_ID, "realmChunk").rev !== c.rev);
+  const files = await pool(todo.map(([id, c]) => async () => {
+    const name = `chunk_${id}.${c.rev}`;
+    const [glb, png] = await Promise.all([upload(dir, `${name}.glb`, c.glb, "model/gltf-binary"), pngOf(c.raster).then((p) => upload(dir, `${name}.png`, p, "image/png"))]);
+    return { id, c, glb, png };
   }));
+  const topPaths = {};
+  for (const k of tops) if (b.hexes.has(k)) topPaths[k] = await upload(dir, `top_${k.replace(",", "_")}.png`, await pngOf(b.top(k)), "image/png");
   const t2 = performance.now();
+  await scene.setFlag(MODULE_ID, "realmBuild", { sig, state: "writing" });
   const creates = [], updates = [];
-  for (const { k, h, glb, png } of files) {
-    const box = tileBox(h.mesh.bbox);
-    const data = { ...box, elevation: h.mesh.bbox.bottom * (g.distance / g.size), "texture.src": png,
-      [`flags.${MODULE_ID}.realmHex`]: { key: k, rev: h.rev },
-      [`flags.${L3D}.model3d`]: glb, // a flat hex (only top faces: its sides are hidden by its neighbours) has depth 0, which 3D Canvas reads as « unset »
+  const flagOf = (id, c) => ({ id, rev: c.rev, hexes: c.hexRevs });
+  for (const { id, c, glb, png } of files) {
+    const box = tileBox(c.mesh.bbox);
+    const data = { ...box, elevation: c.mesh.bbox.bottom * (g.distance / g.size), "texture.src": png,
+      [`flags.${MODULE_ID}.realmChunk`]: flagOf(id, c),
+      [`flags.${L3D}.model3d`]: glb, // a flat chunk (only top faces: its sides are hidden by its neighbours) has depth 0, which 3D Canvas reads as « unset »
       // and tries to write itself on every client (a player may not): never 0
-      [`flags.${L3D}.depth`]: Math.max(1, Math.round(h.mesh.bbox.depth)) };
-    const t = placed.get(k);
-    if (t) updates.push({ _id: t.id, ...data });
+      [`flags.${L3D}.depth`]: Math.max(1, Math.round(c.mesh.bbox.depth)) };
+    const t = !legacy.length && placed.get(id);
+    if (t) updates.push({ _id: t.id, ...data, [`flags.${MODULE_ID}.realmChunk`]: foundry.data.operators.ForcedReplacement.create(flagOf(id, c)) });
     else creates.push(foundry.utils.expandObject({ ...data, "texture.anchorX": 0.5, "texture.anchorY": 0.5, locked: true, sort: 0,
       [`flags.${L3D}.fillType`]: "stretch", [`flags.${L3D}.autoGround`]: false, [`flags.${L3D}.autoCenter`]: false,
       [`flags.${L3D}.collision`]: true, [`flags.${L3D}.sight`]: false, [`flags.${L3D}.castShadow`]: false }));
   }
-  const gone = [...placed].filter(([k]) => !b.hexes.has(k)).map(([, t]) => t.id);
+  // a chunk whose bytes did not move but whose hexes' revisions did (a change inside it that draws the same) keeps its files
+  for (const [id, c] of drawn) {
+    const t = placed.get(id);
+    if (!legacy.length && t && !todo.some(([x]) => x === id) && JSON.stringify(t.getFlag(MODULE_ID, "realmChunk").hexes) !== JSON.stringify(c.hexRevs))
+      updates.push({ _id: t.id, [`flags.${MODULE_ID}.realmChunk`]: foundry.data.operators.ForcedReplacement.create(flagOf(id, c)) });
+  }
+  // gone: a built chunk that draws nothing now, every chunk a whole build no longer has, and every pre-chunk hex Tile
+  const gone = [...legacy, ...[...placed].filter(([id]) => (b.partial ? b.partial.has(id) && !b.chunks.get(id)?.mesh : !b.chunks.get(id)?.mesh) || legacy.length).map(([, t]) => t.id)];
   if (updates.length) await scene.updateEmbeddedDocuments("Tile", updates);
   if (creates.length) await scene.createEmbeddedDocuments("Tile", creates);
-  if (gone.length) await scene.deleteEmbeddedDocuments("Tile", gone);
+  if (gone.length) await scene.deleteEmbeddedDocuments("Tile", [...new Set(gone)]);
   const moved = await syncMovement(scene, realm, lib);
   // the whole realm replaces the stored one (a cell that became { part } must lose its old tile key), nothing else moves
-  await scene.update({ [`flags.${MODULE_ID}.realm`]: foundry.data.operators.ForcedReplacement.create(realm) });
+  // the realm and « done » in one update: the Tiles, the walls and the flag now agree
+  await scene.update({ [`flags.${MODULE_ID}.realm`]: foundry.data.operators.ForcedReplacement.create(realm), [`flags.${MODULE_ID}.realmBuild`]: { sig, state: "done" } });
   const t3 = performance.now();
-  return { ok: true, uploaded: files.length, gate: b.gate, movement: moved, ms: { build: Math.round(t1 - t0), upload: Math.round(t2 - t1), documents: Math.round(t3 - t2), total: Math.round(t3 - t0) } };
+  return { ok: true, uploaded: files.length, chunksBuilt: b.chunks.size, partial: !!b.partial, gate: b.gate, movement: moved,
+    ...(tops.length ? { tops: topPaths } : {}),
+    ms: { build: Math.round(t1 - t0), upload: Math.round(t2 - t1), documents: Math.round(t3 - t2), total: Math.round(t3 - t0) } };
 }
 
 /** Walls round the blocked cells, one Region over the difficult ones; rewritten only when their shapes changed. */
@@ -259,7 +292,7 @@ export function rebuildRealm(scene) {
 /* ------------------------------------------------ scenes ------------------------------------------------ */
 
 /** Create a FoundryRealm scene from { name, shape, scale, hexSize }, build it and open it. */
-export async function createRealmScene({ name, shape, scale = "local", hexSize = 200, realm = null, activate = false }) {
+export async function createRealmScene({ name, shape, scale = "local", hexSize = 200, realm = null, activate = false, tops = [] }) {
   if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
   realm ??= R.newRealm({ shape, scale, hexSize });
   const errs = R.validateRealm(realm, (await loadLibrary()).lib);
@@ -278,7 +311,7 @@ export async function createRealmScene({ name, shape, scale = "local", hexSize =
   let r;
   try {
     if (realm.shape.type === "image" && realm.shape.src) await scene.firstLevel?.update({ "background.src": realm.shape.src });
-    r = await syncRealm(scene, realm, { force: true });
+    r = await syncRealm(scene, realm, { force: true, tops });
     if (!r.ok) throw new Error(r.reason);
   } catch (e) { await scene.delete().catch(() => {}); throw e; } // no half-built scene left behind
   if (activate) await scene.activate(); else await scene.view();
@@ -569,7 +602,7 @@ export async function newTileFromFile(text, { movement = "blocked", name = null,
   if (b.gate.mismatches) return { ok: false, stage: "edges", verdict: L("NewTile.Edges", { n: b.gate.mismatches, what: b.gate.violations.slice(0, 2).map((x) => x.detail).join("; ") }) };
   await ensureDir(dir);
   await upload(dir, "building.json", new Blob([JSON.stringify(doc, null, 1)], { type: "application/json" }), "application/json");
-  await upload(dir, "top.png", await pngOf(b.hexes.get("3,3").raster), "image/png");
+  await upload(dir, "top.png", await pngOf(b.top("3,3")), "image/png");
   const rec = { ...rec0, via, at: Date.now() };
   const errs = R.validateGmTile(rec);
   if (errs.length) throw new Error(errs.join("; "));
@@ -666,14 +699,13 @@ export async function importLayoutScene(source, { name = null, activate = false 
   await game.settings.set(MODULE_ID, "gmTiles", [...(game.settings.get(MODULE_ID, "gmTiles") ?? []), ...tiles]);
   resetLibrary();
   const t0 = performance.now();
-  const r = await createRealmScene({ name: name ?? L("Import.LayoutName", { name: source.name }), realm: imp.realm, activate });
   // the GM tiles' top pictures: their anchor hex as built in the scene (a tile shows in the panel like any other)
+  const anchors = new Map(tiles.filter((x) => x.kind === "fixed").map((t) => [t.id, Object.entries(imp.realm.cells).find(([, c]) => c.tile === t.id)?.[0]]));
+  const r = await createRealmScene({ name: name ?? L("Import.LayoutName", { name: source.name }), realm: imp.realm, activate, tops: [...anchors.values()].filter(Boolean) });
   const tops = [];
   for (const t of tiles.filter((x) => x.kind === "fixed")) {
-    const k = Object.entries(imp.realm.cells).find(([, c]) => c.tile === t.id)?.[0];
-    const tile = k && r.scene.tiles.find((x) => x.getFlag(MODULE_ID, "realmHex")?.key === k);
-    if (tile) tops.push({ ...t, top: tile.texture.src });
-    else tops.push(t);
+    const src = r.result.tops?.[anchors.get(t.id)];
+    tops.push(src ? { ...t, top: src } : t);
   }
   await game.settings.set(MODULE_ID, "gmTiles", [...(game.settings.get(MODULE_ID, "gmTiles") ?? []).filter((x) => !tiles.some((t) => t.id === x.id)), ...tops]);
   resetLibrary();

@@ -47,6 +47,38 @@ export function bytesHash(buf) {
   return h.toString(16).padStart(8, "0");
 }
 
+/** One chunk is CHUNK_HEXES × CHUNK_HEXES hexes: the one value for the Node builder (phase 3) and the GM's browser (D-42.1). */
+export const CHUNK_HEXES = 8;
+
+const AXIAL = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+const around = (layout, keys) => {
+  const out = new Set(keys);
+  for (const k of keys) { const [q, r] = k.split(",").map(Number); for (const [dq, dr] of AXIAL) { const n = `${q + dq},${r + dr}`; if (layout.hexes.has(n)) out.add(n); } }
+  return out;
+};
+
+/**
+ * What an incremental rebuild must build after a change to some hexes (D-22, D-42.1), for a loadLayout() result:
+ * - changed: the hexes given, plus the whole footprint of every establishment they touch;
+ * - ring: changed plus its neighbours: the hexes whose voxels can change (a tile depends only on its own hex, its 6
+ *   neighbours and its establishment, gen/scene.mjs);
+ * - chunkIds: the chunks whose mesh can change: those holding a ring hex or a hex beside one (a mesh culls its faces
+ *   against the columns next to it, so a hex whose own voxels did not change can still lose or gain a face);
+ * - only: the hexes to generate: every hex of those chunks plus one ring round them (the columns their faces read).
+ * all: the chunk groups of the whole layout (id → keys).
+ */
+export function rebuildSet(layout, changedIn, C = CHUNK_HEXES) {
+  const changed = new Set(changedIn);
+  for (const e of layout.establishments.values()) if (e.footprint.some((f) => changed.has(`${f.q},${f.r}`))) for (const f of e.footprint) changed.add(`${f.q},${f.r}`);
+  const ring = around(layout, [...changed].filter((k) => layout.hexes.has(k)));
+  const all = chunkGroups({ hexes: layout.hexes, grid: layout.grid }, [...layout.hexes.keys()], C);
+  const chunkOf = new Map();
+  for (const [id, ks] of all) for (const k of ks) chunkOf.set(k, id);
+  const chunkIds = new Set([...around(layout, ring)].map((k) => chunkOf.get(k)));
+  const only = around(layout, [...chunkIds].flatMap((id) => all.get(id)));
+  return { changed, ring, chunkIds, only, all, chunkOf };
+}
+
 /** The chunk id of every hex: blocks of C×C hexes in offset coordinates. */
 export function chunkGroups(scene, keys, C) {
   const groups = new Map();
