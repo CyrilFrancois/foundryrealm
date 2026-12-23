@@ -335,6 +335,7 @@ export async function importRealmText(text, { name = null } = {}) {
   return createRealmScene({ name: name ?? doc.name, realm: doc.realm });
 }
 
+let locationCheck = null; // keeps the first answer of the place being corrected: a pasted correction must not lose what it had
 /**
  * A location file → a FoundryRealm scene: the verifier's gates (verify-bundle.js, the CLI's own code), the shared
  * converter, its inline buildings stored as GM tiles of this world, then the scene, whose build is the edge gate.
@@ -348,7 +349,8 @@ export async function importLocation(text, { name = null, activate = false } = {
   const scenes = new Map();
   for (const s of game.scenes.filter(isRealmScene)) scenes.set(s.name, scenes.has(s.name) ? null : s.id);
   for (const [n, id] of scenes) if (!id) scenes.delete(n);
-  const v = V.verifyLocation(text, { lib, scenes, paths: (id) => ({ building: `${DATA_DIR}/gm-tiles/${id}/building.json`, top: null }) });
+  locationCheck ??= V.locationSession();
+  const v = locationCheck(text, { lib, scenes, paths: (id) => ({ building: `${DATA_DIR}/gm-tiles/${id}/building.json`, top: null }) });
   if (!v.ok) throw Object.assign(new Error(L("Import.LocationRefused", { n: v.errors.length })), { verdict: V.formatLocation(v) });
   const mine = v.tiles.map((t) => t.id);
   const at = new Map(mine.map((id) => [id, Object.entries(v.realm.cells).find(([, c]) => c.tile === id)[0]]));
@@ -362,6 +364,7 @@ export async function importLocation(text, { name = null, activate = false } = {
   if (tiles.length) await store(tiles);
   try {
     const r = await createRealmScene({ name: name ?? v.name, realm: v.realm, activate, tops: [...at.values()] });
+    locationCheck.done();
     if (tiles.length) await store(tiles.map((t) => ({ ...t, top: r.result.tops?.[at.get(t.id)] ?? null })));
     return r;
   } catch (e) {
