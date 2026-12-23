@@ -8,15 +8,21 @@
 //    3D Canvas does not open by itself on that scene: its loader never runs, so a weak machine pays no 3D memory.
 //    The one wrap: game.Levels3DPreview.open, chained (no core method is touched, D-17), refuses only an automatic
 //    open of a voxel village while this client chose 2D.
-// 2. Render resolution 0.5 on integrated graphics (D-29). The first time a client runs with 3D Canvas, the module reads
-//    the graphics chip's name (WebGL's unmasked renderer); on an integrated chip it sets 3D Canvas's own client setting
-//    « resolutionMultiplier » to 0.5, once, and remembers that it did (a user who sets it back keeps their choice).
+// 2. Render resolution 0.5 for the voxel view on integrated graphics (D-29, D-39). The first time a client runs with
+//    3D Canvas, the module reads the graphics chip's name (WebGL's unmasked renderer); on an integrated chip it records
+//    0.5 as this computer's voxel resolution, once, with the user's own value beside it. From then on the view owns the
+//    renderer's resolution in both directions: entering the voxel view sets 3D Canvas's « resolutionMultiplier » to the
+//    voxel value, entering the 2D map puts back the user's own value (the 2D map ran 45-56 fps at full resolution, so
+//    it never needed 0.5). A value the user sets themselves is kept for the view they set it in. Foundry does not
+//    reallocate its map textures on a live resolution change, so render-resolution.js repairs them (the mechanism is
+//    written there, W310).
 // 3. Tokens at the map's scale (D-31). On a village scene whose grid is not 5 ft per square (the play-test village: 10 ft per
 //    400 px hex), a new token is sized by the 5 ft square convention the systems use: a Medium creature (1 square)
 //    is 5 ft, half a 10 ft hex. pf2e would resize it back from the creature's size, so its « link to actor size » is
 //    turned off for that token only.
 
 import { getVillage } from "./village.js";
+import { wantedMultiplier, recordUserChoice, makeRecord, installRenderTextureRepair } from "./render-resolution.js";
 
 const MODULE_ID = "foundryrealm";
 const L3D = "levels-3d-preview";
@@ -64,27 +70,37 @@ function rendererText() {
   } catch { return ""; }
 }
 
-/** D-29, once per client: render resolution 0.5 on an integrated chip. Returns what it found and did. */
+/** D-29, once per client: on an integrated chip, 0.5 becomes this computer's voxel resolution. Returns what it found. */
 export async function applyResolutionDefault({ force = false } = {}) {
   if (!game.modules.get(L3D)?.active) return { skipped: "no 3D Canvas" };
   const done = game.settings.get(MODULE_ID, "resolutionDefault");
-  if (done?.at && !force) return { skipped: "already set once", ...done };
-  const renderer = rendererText();
-  const integrated = isIntegratedGPU(renderer);
-  let applied = null;
-  if (integrated) {
-    applied = 0.5;
-    await game.settings.set(L3D, "resolutionMultiplier", 0.5);
-    // 3D Canvas applies this multiplier to Foundry's 2D renderer too (its canvasConfig hook at every start, and its
-    // applyResolution on a change: pixi.resolution = 0.5 then pixi.resize; levels-3d-preview 10.6.10, read 2026-12-22).
-    // OPEN DEFECT (W299 runs, 2026-12-22): with it, the 2D map's background and tiles are drawn at half size in the
-    // top-left while the grid outline is full size. A resize event and a canvas.draw() after the change both failed to
-    // cure it; whether it also happens when 0.5 is already set at start is not known. Handover: TODOLIST, phase 5d part 2.
+  const current = Number(game.settings.get(L3D, "resolutionMultiplier"));
+  const active3D = !!game.Levels3DPreview?._active;
+  if (done?.at && !force) {
+    // a record from before D-39 gets the user's own value (W310 review): never lost to the new switch
+    if (done.applied > 0 && !(done.before > 0)) await game.settings.set(MODULE_ID, "resolutionDefault", makeRecord(done, current, active3D, true));
+    await syncResolution();
+    return { skipped: "already set once", ...game.settings.get(MODULE_ID, "resolutionDefault") };
   }
-  const rec = { at: Date.now(), renderer, integrated, applied };
+  const renderer = rendererText();
+  const rec = makeRecord(force ? done : {}, current, active3D, isIntegratedGPU(renderer), renderer);
   await game.settings.set(MODULE_ID, "resolutionDefault", rec);
-  if (applied) console.log(`${MODULE_ID} | 3D render resolution set to 0.5 for this computer (integrated graphics: ${renderer})`);
+  if (rec.applied) console.log(`${MODULE_ID} | 3D render resolution 0.5 for the voxel view on this computer (integrated graphics: ${renderer})`);
+  await syncResolution();
   return rec;
+}
+
+// The value we are writing, so the settings hook tells our write from the user's.
+let writing = null;
+
+/** D-39: put 3D Canvas's resolution to what the current (or given) view wants. Returns the value set, or null. */
+export async function syncResolution(active3D = !!game.Levels3DPreview?._active) {
+  if (!game.modules.get(L3D)?.active) return null;
+  const want = wantedMultiplier(game.settings.get(MODULE_ID, "resolutionDefault"), active3D);
+  if (want == null || Number(game.settings.get(L3D, "resolutionMultiplier")) === want) return want;
+  writing = want;
+  try { await game.settings.set(L3D, "resolutionMultiplier", want); } finally { writing = null; }
+  return want;
 }
 
 /** The chained wrap of 3D Canvas's open(): an automatic open of a voxel village waits while this client chose 2D. */
@@ -94,7 +110,15 @@ function guard3DOpen() {
   const previous = L.open;
   L.open = function (...args) {
     if (view === "2d" && isVoxelVillage(canvas?.scene)) { console.log(`${MODULE_ID} | 2D map chosen on this computer: the voxel view stays closed`); return undefined; }
-    return previous.apply(this, args);
+    const r = previous.apply(this, args);
+    if (this._active) syncResolution(true).catch((e) => console.warn(`${MODULE_ID} | resolution`, e));
+    return r;
+  };
+  const previousClose = L.close;
+  L.close = function (...args) {
+    const r = previousClose.apply(this, args);
+    syncResolution(false).catch((e) => console.warn(`${MODULE_ID} | resolution`, e));
+    return r;
   };
   L.__foundryrealmGuard = true;
   return true;
@@ -144,6 +168,22 @@ export function registerView() {
     guard3DOpen();
     applyResolutionDefault().catch((e) => console.warn(`${MODULE_ID} | resolution default`, e));
   });
+
+  // D-39: a value the user sets themselves is theirs, for the view they set it in
+  Hooks.on("clientSettingChanged", (key, value) => {
+    if (key !== `${L3D}.resolutionMultiplier` || Number(value) === writing) return;
+    const rec = game.settings.get(MODULE_ID, "resolutionDefault");
+    const next = recordUserChoice(rec, !!game.Levels3DPreview?._active, Number(value));
+    if (next !== rec) game.settings.set(MODULE_ID, "resolutionDefault", next).catch((e) => console.warn(`${MODULE_ID} | resolution`, e));
+  });
+
+  // Foundry's map textures after a live resolution change (render-resolution.js): repaired on the renderer's resize
+  Hooks.on("canvasInit", () => installRenderTextureRepair(canvas.app, {
+    roots: () => [canvas.stage, ...Object.keys(CONFIG.Canvas.groups ?? {}).map((k) => canvas[k])],
+    isCached: (o) => o instanceof foundry.canvas.containers.CachedContainer,
+    extra: () => [canvas.snapshot?.framebufferTexture],
+    log: (n, res) => console.log(`${MODULE_ID} | render resolution ${res}: ${n} map texture(s) reallocated`),
+  }));
 
   // 3D Canvas's own cube button (and ours, through toggle) passes through here: remember what this user chose
   Hooks.on("3DCanvasToggleMode", (on) => {
