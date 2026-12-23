@@ -324,12 +324,56 @@ export function exportRealmScene(scene) {
   foundry.utils.saveDataToFile(JSON.stringify(doc, null, 1), "application/json", `${scene.name.slugify?.() ?? "realm"}.foundryrealm.json`);
   return doc;
 }
-/** Import a file written by Export: a new scene, built from its cells. */
+/**
+ * Import a file: a new scene, built from its cells. Two formats: a scene written by Export, or a location file (phase
+ * 5e, D-43: a map any chat model wrote from the prompt kit), which goes through its verifier first.
+ */
 export async function importRealmText(text, { name = null } = {}) {
+  if (R.isLocationText(text)) return importLocation(text, { name });
   const { lib } = await loadLibrary();
   const doc = R.importRealm(text, lib);
   return createRealmScene({ name: name ?? doc.name, realm: doc.realm });
 }
+
+/**
+ * A location file → a FoundryRealm scene: the verifier's gates (verify-bundle.js, the CLI's own code), the shared
+ * converter, its inline buildings stored as GM tiles of this world, then the scene, whose build is the edge gate.
+ * A refusal throws an error whose `verdict` is the numbered text to paste back to the model. GM only.
+ */
+export async function importLocation(text, { name = null, activate = false } = {}) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  const V = await loadVerifier();
+  const { lib } = await loadLibrary();
+  // an « enter » link finds its scene by name when exactly one FoundryRealm scene of this world has it
+  const scenes = new Map();
+  for (const s of game.scenes.filter(isRealmScene)) scenes.set(s.name, scenes.has(s.name) ? null : s.id);
+  for (const [n, id] of scenes) if (!id) scenes.delete(n);
+  const v = V.verifyLocation(text, { lib, scenes, paths: (id) => ({ building: `${DATA_DIR}/gm-tiles/${id}/building.json`, top: null }) });
+  if (!v.ok) throw Object.assign(new Error(L("Import.LocationRefused", { n: v.errors.length })), { verdict: V.formatLocation(v) });
+  const mine = v.tiles.map((t) => t.id);
+  const at = new Map(mine.map((id) => [id, Object.entries(v.realm.cells).find(([, c]) => c.tile === id)[0]]));
+  const store = async (tiles) => { await game.settings.set(MODULE_ID, "gmTiles", [...(game.settings.get(MODULE_ID, "gmTiles") ?? []).filter((t) => !mine.includes(t.id)), ...tiles]); resetLibrary(); };
+  for (const f of v.files) {
+    const dir = f.path.replace(/\/[^/]+$/, "");
+    await ensureDir(dir);
+    await upload(dir, "building.json", new Blob([JSON.stringify(f.doc, null, 1)], { type: "application/json" }), "application/json");
+  }
+  const tiles = v.tiles.map((t) => ({ ...t, via: "location", at: Date.now() }));
+  if (tiles.length) await store(tiles);
+  try {
+    const r = await createRealmScene({ name: name ?? v.name, realm: v.realm, activate, tops: [...at.values()] });
+    if (tiles.length) await store(tiles.map((t) => ({ ...t, top: r.result.tops?.[at.get(t.id)] ?? null })));
+    return r;
+  } catch (e) {
+    // no scene came of it: its tiles leave the library too (their files stay in the world's data, as removeGmTile's do:
+    // Foundry has no call to delete a file). A scene that was built and only failed to open keeps them.
+    if (tiles.length && !game.scenes.filter((s) => Object.values(getRealm(s)?.cells ?? {}).some((c) => mine.includes(c.tile))).length) await store([]);
+    throw e;
+  }
+}
+
+/** The verifier's text in a window, to copy back to the model. */
+const showVerdict = (title, verdict) => new foundry.applications.api.DialogV2({ window: { title }, content: `<textarea readonly rows="14" style="font-family:monospace;font-size:11px">${esc(verdict)}</textarea>`, buttons: [{ action: "ok", label: "OK", default: true }] }).render({ force: true });
 
 async function createDialog() {
   const content = `<div class="foundryrealm-create">
@@ -375,10 +419,11 @@ async function createDialog() {
 async function importDialog() {
   const layouts = game.scenes.filter((x) => x.getFlag(MODULE_ID, "village") && !isRealmScene(x));
   const content = `<div class="form-group"><label>${L("Import.File")}</label><input type="file" name="file" accept=".json,application/json"></div><p class="hint">${L("Import.Hint")}</p>
+    <div class="form-group stacked"><label>${L("Import.Paste")}</label><textarea name="text" rows="5" placeholder="{ &quot;format&quot;: &quot;foundryrealm.location&quot;, … }"></textarea></div><p class="hint">${L("Import.PasteHint")}</p>
     ${layouts.length ? `<div class="form-group"><label>${L("Import.Layout")}</label><select name="layout"><option value="">—</option>${layouts.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div><p class="hint">${L("Import.LayoutHint")}</p>` : ""}`;
   const pick = await foundry.applications.api.DialogV2.wait({
     window: { title: L("Import.Title") }, content, rejectClose: false,
-    buttons: [{ action: "import", label: L("Import.Button"), default: true, callback: (_e, button) => ({ file: button.form.elements.file.files[0] ?? null, layout: button.form.elements.layout?.value || null }) }],
+    buttons: [{ action: "import", label: L("Import.Button"), default: true, callback: (_e, button) => ({ file: button.form.elements.file.files[0] ?? null, text: button.form.elements.text.value.trim(), layout: button.form.elements.layout?.value || null }) }],
   });
   if (pick?.layout) {
     const note = ui.notifications.info(L("Building"), { progress: true });
@@ -389,11 +434,19 @@ async function importDialog() {
       return r;
     } catch (e) { note.update({ pct: 1, message: e.message }); throw e; }
   }
-  const file = pick?.file;
-  if (!file) return null;
-  const r = await importRealmText(await foundry.utils.readTextFromFile(file));
-  ui.notifications.info(L("Imported", { name: r.scene.name }));
-  return r;
+  const text = pick?.file ? await foundry.utils.readTextFromFile(pick.file) : pick?.text;
+  if (!text) return null;
+  const note = ui.notifications.info(L("Building"), { progress: true });
+  try {
+    const r = await importRealmText(text);
+    note.update({ pct: 1, message: L("Imported", { name: r.scene.name }) });
+    return r;
+  } catch (e) {
+    note.update({ pct: 1, message: e.message });
+    if (!e.verdict) throw e;
+    await showVerdict(L("Import.LocationVerdict"), e.verdict);
+    return null;
+  }
 }
 
 
@@ -671,7 +724,7 @@ async function newTileDialog(scene) {
   const res = await newTileFromFile(r.file, { movement: r.movement, name: r.name || null, description: r.description || null });
   lastTile.value = res;
   if (res.ok) ui.notifications.info(L("NewTile.Stored", { name: res.tile.name }));
-  else { ui.notifications.error(L("NewTile.Refused", { stage: res.stage })); await new DialogV2({ window: { title: L("NewTile.Verdict") }, content: `<textarea readonly rows="14" style="font-family:monospace;font-size:11px">${esc(res.verdict)}</textarea>`, buttons: [{ action: "ok", label: "OK", default: true }] }).render({ force: true }); }
+  else { ui.notifications.error(L("NewTile.Refused", { stage: res.stage })); await showVerdict(L("NewTile.Verdict"), res.verdict); }
   return res;
 }
 
@@ -780,7 +833,8 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
     const fixed = e.kind === "fixed";
     return `<div class="fr-card ${e.madeBy === "gm" ? "fr-gm" : ""}">
       ${e.top ? `<img src="${esc(e.madeBy === "gm" ? e.top : modPath(e.top))}" alt="">` : ""}
-      <h3>${esc(e.name)}</h3><p>${esc(e.description)}</p>
+      <h3>${esc(attrs.name ?? e.name)}</h3><p>${attrs.name ? `${esc(e.name)}. ` : ""}${esc(attrs.description ?? e.description)}</p>
+      ${attrs.shop?.name ? `<p class="fr-meta">${L("Panel.Shop")}: ${esc(attrs.shop.name)}${attrs.shop.description ? ` (${esc(attrs.shop.description)})` : ""}</p>` : ""}${attrs.enterName && !attrs.enter ? `<p class="fr-meta">${L("Panel.EnterName", { name: esc(attrs.enterName) })}</p>` : ""}
       <p class="fr-meta">${L("Panel.Cell")} ${esc(rules.anchor)} · ${L("Panel.Rotation")} ${esc((Number(c.rot) || 0) * 60)}° · ${esc(e.kind)}${e.kind === "terrain" ? ` (${esc(e.terrain)})` : ""}</p>
       ${own ? `<ul class="fr-attrs">${own}</ul>` : ""}
       <div class="form-group"><label>${L("Panel.Movement")}</label><select data-attr="movement">${mv}</select></div>
@@ -809,7 +863,7 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
 
   _grid(_ctx, realm) {
     const n = Object.keys(realm.cells).length;
-    const shape = realm.shape.type === "hexagon" ? `${L("Create.Hexagon")}: A ${esc(realm.shape.sides?.[0])}, B ${esc(realm.shape.sides?.[1])}, C ${esc(realm.shape.sides?.[2])}` : `${L("Create.Image")}: ${esc(realm.shape.src)}`;
+    const shape = realm.shape.type === "hexagon" ? `${L("Create.Hexagon")}: A ${esc(realm.shape.sides?.[0])}, B ${esc(realm.shape.sides?.[1])}, C ${esc(realm.shape.sides?.[2])}` : realm.shape.type === "rect" ? `${esc(realm.shape.cols)} × ${esc(realm.shape.rows)}` : `${L("Create.Image")}: ${esc(realm.shape.src)}`;
     return `<dl class="fr-grid"><dt>${L("Create.Shape")}</dt><dd>${shape}</dd>
       <dt>${L("Create.HexSize")}</dt><dd>${esc(realm.hexSize)} px = ${esc(realm.distance)} ${esc(realm.units)}</dd>
       <dt>${L("Panel.Cells")}</dt><dd>${n}</dd>

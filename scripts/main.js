@@ -22,7 +22,7 @@ import { registerBuilding, requestBuild, buildQueue } from "./building.js";
 import { registerView, toggleView, currentView, isIntegratedGPU, applyResolutionDefault, tokenScale, isVoxelVillage } from "./view.js";
 import { registerBackgroundCap, backgroundCap, capLog } from "./background-cap.js";
 import { registerCard, buildingCard, buildingAtPoint, cardData, voxelPointAt } from "./card.js";
-import { registerRealm, createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, realmCore,
+import { registerRealm, createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, importLocation, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, realmCore,
   setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex } from "./realm.js";
 
 const MODULE_ID = "foundryrealm";
@@ -456,7 +456,7 @@ Hooks.once("ready", () => {
     updateEstablishment, deleteEstablishment, toggleFootprintHex, setHexFields, setOutlinesShown, hexAtPoint, hexCenter,
     painter, applyTerrainMask, buildLayout, validateLayout, exportLayout, mapHexes, TERRAINS,
     // Phase 5d part 1: FoundryRealm scenes and the GM's editor (realm.js, realm-core.js; the generator in voxel-core/).
-    realm: { createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, core: realmCore,
+    realm: { createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, importLocation, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, core: realmCore,
       // Phase 5d part 2 (D-40): level, character size and voxel toggle; enter / back; New tile; import a layout scene.
       setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex },
     // Phase 3 (0.3.0): voxel scenes through 3D Canvas (voxel.js).

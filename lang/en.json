@@ -232,7 +232,9 @@
         "SetEntry": "Make the selected cell the entry",
         "TokenSize": "Character size (spaces)",
         "TokenSizeHint": "Tokens on this scene are {size} of a grid space; empty = the level default.",
-        "Show3D": "Show characters in voxel"
+        "Show3D": "Show characters in voxel",
+        "Shop": "Shop",
+        "EnterName": "Leads to « {name} »: choose its scene below once it exists."
       },
       "Movement": {
         "open": "open",
@@ -262,11 +264,15 @@
       "Import": {
         "Title": "Import a FoundryRealm scene",
         "File": "Scene file (.json)",
-        "Hint": "A file written by « Export » in the editor's Grid tab.",
+        "Hint": "A file written by « Export » in the editor's Grid tab, or a map file an AI wrote from the location prompt kit.",
         "Button": "Import",
         "Layout": "Or a layout scene",
         "LayoutHint": "A village scene with its hex layout: a new FoundryRealm scene over the same map, its buildings kept as GM tiles.",
-        "LayoutName": "{name} (FoundryRealm)"
+        "LayoutName": "{name} (FoundryRealm)",
+        "Paste": "Or paste the AI's answer",
+        "PasteHint": "The whole answer. If something is wrong, a numbered list tells you what to paste back to the AI.",
+        "LocationRefused": "Map file refused: {n} error(s).",
+        "LocationVerdict": "Paste this back to the AI"
       },
       "Sidebar": {
         "Create": "Create FoundryRealm scene",

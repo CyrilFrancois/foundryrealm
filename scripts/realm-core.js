@@ -1,7 +1,8 @@
 // FoundryRealm phase 5d (D-38): a FoundryRealm scene, as pure data and maths (no Foundry API here, so Node tests run it).
 //
 // A FoundryRealm scene is a normal Foundry scene with the flag foundryrealm.realm (D-33, D-34):
-//   { version, shape: { type: "hexagon", sides: [A, B, C] } | { type: "image", src, width, height },
+//   { version, shape: { type: "hexagon", sides: [A, B, C] } | { type: "image", src, width, height }
+//       | { type: "rect", cols, rows } (phase 5e),
 //     scale: "local" | "realm", hexSize, distance, units, cells: { "q,r": { tile, rot, attrs } | { part: "q,r" } } }
 // Each cell holds a library tile id, a rotation (0..5, 60° steps) and per-cell attribute overrides; a fixed model of
 // 2 or 3 hexes sits on its anchor cell and its other cells say { part: <anchor key> }. Tokens, walls and vision stay
@@ -17,40 +18,19 @@ import { toGLB } from "./voxel-core/gen/export.mjs";
 import { tileJSON, bytesHash, chunkGroups, rebuildSet, CHUNK_HEXES } from "./voxel-core/gen/tile.mjs";
 import { checkEdges } from "./voxel-core/check/edge-core.mjs";
 import { PALETTE } from "./voxel-core/gen/palette.mjs";
+import { REALM_VERSION, DEFAULT_TILE, SCALES, libraryScale, MAX_SIDE, MAX_RECT, MIN_HEX, hexagonCells, rectCells, gmTileId, SHAPE_OFFSETS, gmTileRecord } from "./voxel-core/gen/realm-grid.mjs";
+import { LOCATION_FORMAT, locationToRealm, realmToLocation } from "./voxel-core/location/convert.mjs";
 
-export const REALM_VERSION = 1;
+export { REALM_VERSION, DEFAULT_TILE, SCALES, libraryScale, MAX_SIDE, MAX_RECT, MIN_HEX, hexagonCells, rectCells, gmTileId, SHAPE_OFFSETS, gmTileRecord };
+export { LOCATION_FORMAT, locationToRealm, realmToLocation }; // phase 5e: a location file ↔ a realm (D-43)
+
 export const EXPORT_FORMAT = "foundryrealm.realm-scene";
-export const DEFAULT_TILE = "grass";
 /** The library's own voxel scale (phase 5c sampler, D-31): 10 ft per hex, whatever the hex size in pixels. */
 export const FT_PER_HEX = 10;
-export const SCALES = {
-  local: { distance: 10, units: "ft" }, // a village, a neighbourhood (D-31: 10 ft hex, 5 ft character)
-  building: { distance: 10, units: "ft" }, // inside a building (D-40: life-size like a village; local library tiles)
-  realm: { distance: 6, units: "mi" }, // a realm hex is a day's walk split in four (hypothesis: the GM may change it)
-};
-/** The library a scale level draws from (a building's inside uses the village tiles). */
-export const libraryScale = (scale) => (scale === "realm" ? "realm" : "local");
 /** The sentence the GM reads when R is pressed on autotiled terrain (D-40.1). */
 export const AUTOTILED = "this tile shapes itself from its neighbours: a road, river, bridge or wall takes its direction from what it joins";
-export const MAX_SIDE = 12;
-export const MIN_HEX = 50; // Foundry's minimum grid size (https://foundryvtt.com/article/scenes/, read 2026-12-16)
-
 /* ------------------------------------------------ shapes ------------------------------------------------ */
 
-/**
- * The cells of a hexagon whose sides, going round, are A, B, C, A, B, C cells long (A = B = C = n is the regular
- * hexagon of 3n² − 3n + 1 cells). Axial cells with 0 ≤ q ≤ A+B−2, 0 ≤ r ≤ A+C−2 and A−1 ≤ q+r ≤ A+B+C−3, shifted by
- * one hex so every cell lies inside the scene with a margin. Returns [{ q, r }] in row order.
- */
-export function hexagonCells(A, B, C) {
-  for (const s of [A, B, C]) if (!Number.isInteger(s) || s < 1 || s > MAX_SIDE) throw new Error(`a side is a whole number from 1 to ${MAX_SIDE}: ${s}`);
-  const out = [];
-  for (let r = 0; r <= A + C - 2; r++) for (let q = 0; q <= A + B - 2; q++) {
-    if (q + r < A - 1 || q + r > A + B + C - 3) continue;
-    out.push({ q: q + 1, r: r + 1 });
-  }
-  return out;
-}
 export const hexagonCount = (A, B, C) => A * B + B * C + C * A - A - B - C + 1;
 
 /** The cells of a hex grid over an image of width × height px: every hex whose centre lies on the image (D-14). */
@@ -86,7 +66,8 @@ export function newRealm({ shape, scale = "local", hexSize = 200 }) {
   let cells;
   if (shape?.type === "hexagon") cells = hexagonCells(...shape.sides);
   else if (shape?.type === "image") cells = imageCells(shape.width, shape.height, hexSize);
-  else throw new Error("shape is a hexagon (sides A, B, C) or an image");
+  else if (shape?.type === "rect") cells = rectCells(shape.cols, shape.rows);
+  else throw new Error("shape is a hexagon (sides A, B, C), a rect (cols × rows) or an image");
   return {
     version: REALM_VERSION, shape, scale, hexSize, ...SCALES[scale],
     cells: Object.fromEntries(cells.map((c) => [key(c.q, c.r), { tile: DEFAULT_TILE, rot: 0, attrs: {} }])),
@@ -98,7 +79,8 @@ export function validateRealm(realm, lib = null) {
   const e = [];
   if (!realm || typeof realm !== "object") return ["not an object"];
   if (realm.version !== REALM_VERSION) e.push(`version ${realm.version} (this module reads ${REALM_VERSION})`);
-  if (!["hexagon", "image"].includes(realm.shape?.type)) e.push("shape.type is hexagon or image");
+  if (!["hexagon", "rect", "image"].includes(realm.shape?.type)) e.push("shape.type is hexagon, rect or image");
+  if (realm.shape?.type === "rect" && ![realm.shape.cols, realm.shape.rows].every((x) => Number.isInteger(x) && x >= 1 && x <= MAX_RECT)) e.push(`shape.cols and shape.rows are whole numbers from 1 to ${MAX_RECT}`);
   if (realm.shape?.type === "hexagon" && !(Array.isArray(realm.shape.sides) && realm.shape.sides.length === 3 && realm.shape.sides.every((x) => Number.isInteger(x) && x >= 1 && x <= MAX_SIDE))) e.push(`shape.sides is three whole numbers from 1 to ${MAX_SIDE}`);
   if (realm.shape?.type === "image" && !(typeof realm.shape.src === "string" && Number.isInteger(realm.shape.width) && Number.isInteger(realm.shape.height))) e.push("an image shape has src, width and height");
   if (!(Number(realm.distance) > 0) || typeof realm.units !== "string") e.push("distance is a number above 0 and units a word");
@@ -429,6 +411,8 @@ export function movementShapes(realm, lib) {
 export function exportRealm(name, realm) {
   return { format: EXPORT_FORMAT, version: REALM_VERSION, name, realm: clone(realm) };
 }
+/** Is this text a location file (phase 5e), bare or inside one code fence as a chat model gives it? */
+export const isLocationText = (text) => { try { return JSON.parse(String(text).trim().replace(/^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/, "$1")).format === LOCATION_FORMAT; } catch { return /"foundryrealm\.location"/.test(String(text)); } };
 /** Parse an exported file's text: { name, realm } or throws the reasons. */
 export function importRealm(text, lib = null) {
   let doc;
@@ -532,30 +516,6 @@ export function breadcrumbChain(sceneId, getScene) {
 
 /* ------------------------------------------------ GM tiles (D-40.4) ------------------------------------------------ */
 
-/** A GM tile's id: « gm- » and a slug of its name, made unique against the ids already taken. */
-export function gmTileId(name, taken) {
-  const slug = String(name ?? "tile").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "tile";
-  let id = `gm-${slug}`, n = 2;
-  while (taken.has(id)) id = `gm-${slug}-${n++}`;
-  return id;
-}
-/** Library offsets for a footprint header { hexes, shape } (the verifier's SHAPES, same order: tested equal). */
-export const SHAPE_OFFSETS = {
-  1: [[[0, 0]]],
-  2: [[[0, 0], [1, 0]], [[0, 0], [1, -1]], [[0, 0], [0, 1]]],
-  3: [[[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, -1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [1, 0], [1, 1]]],
-};
-/**
- * The library record of a GM tile made from an accepted building file: the fields the panel, the build and the movement
- * read. paths: { building, top } where Foundry serves them (the world's data, never the module).
- */
-export function gmTileRecord(doc, { id, paths, movement = "blocked", category = "gm", description = null }) {
-  const offsets = SHAPE_OFFSETS[doc.footprint?.hexes]?.[doc.footprint?.shape ?? 0];
-  if (!offsets) throw new Error(`no library footprint ${doc.footprint?.hexes} hex(es), shape ${doc.footprint?.shape}`);
-  return { id, scale: "local", category, name: String(doc.name ?? id), description: String(description ?? doc.description ?? ""),
-    movement, behaviour: { type: "none" }, attributes: {}, madeBy: "gm", kind: "fixed", form: doc.form, footprint: { hexes: offsets.length, shape: doc.footprint.shape ?? 0 },
-    terrain: null, elevation: 0, offsets, top: paths.top, building: paths.building };
-}
 /** Every reason a GM tile record cannot join the library (empty = it can). */
 export function validateGmTile(t) {
   const e = [];

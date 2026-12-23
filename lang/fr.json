@@ -232,7 +232,9 @@
         "SetEntry": "Faire de la case choisie l’entrée",
         "TokenSize": "Taille des personnages (cases)",
         "TokenSizeHint": "Les jetons de cette scène font {size} d’une case ; vide = la valeur du niveau.",
-        "Show3D": "Montrer les personnages en voxels"
+        "Show3D": "Montrer les personnages en voxels",
+        "Shop": "Boutique",
+        "EnterName": "Mène à « {name} » : choisissez sa scène ci-dessous quand elle existe."
       },
       "Movement": {
         "open": "libre",
@@ -262,11 +264,15 @@
       "Import": {
         "Title": "Importer une scène FoundryRealm",
         "File": "Fichier de scène (.json)",
-        "Hint": "Un fichier écrit par « Exporter » dans l'onglet Grille de l'éditeur.",
+        "Hint": "Un fichier écrit par « Exporter » (onglet Grille de l'éditeur), ou une carte écrite par une IA à partir du kit de prompt.",
         "Button": "Importer",
         "Layout": "Ou une scène à plan",
         "LayoutHint": "Une scène de village avec son plan hexagonal : une nouvelle scène FoundryRealm sur la même carte, ses bâtiments gardés en tuiles du MJ.",
-        "LayoutName": "{name} (FoundryRealm)"
+        "LayoutName": "{name} (FoundryRealm)",
+        "Paste": "Ou collez la réponse de l'IA",
+        "PasteHint": "La réponse entière. S'il y a une erreur, une liste numérotée dit quoi recoller à l'IA.",
+        "LocationRefused": "Carte refusée : {n} erreur(s).",
+        "LocationVerdict": "À recoller à l'IA"
       },
       "Sidebar": {
         "Create": "Créer une scène FoundryRealm",
