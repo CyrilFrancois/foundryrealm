@@ -21,6 +21,7 @@
 //    is 5 ft, half a 10 ft hex. pf2e would resize it back from the creature's size, so its « link to actor size » is
 //    turned off for that token only.
 
+import { tokenSize as realmTokenSize } from "./realm-core.js";
 import { getVillage } from "./village.js";
 import { wantedMultiplier, recordUserChoice, makeRecord, installRenderTextureRepair } from "./render-resolution.js";
 
@@ -138,6 +139,13 @@ export async function toggleView() {
 
 /** D-31: the size of a new token on a village scene whose grid is not 5 ft per square. */
 export function tokenScale(scene, width, height) {
+  // a FoundryRealm scene: its level's character size (D-40.3: realm a third of a hex, village and building life-size)
+  const realm = scene?.getFlag?.(MODULE_ID, "realm");
+  if (realm) {
+    const k = realmTokenSize(realm);
+    const r = (x) => Math.max(0.1, Math.round((x ?? 1) * k * 1000) / 1000);
+    return { width: r(width), height: r(height) };
+  }
   const g = scene?.grid;
   if (!g || !(getVillage(scene) || scene.getFlag?.(MODULE_ID, "realm")) || !(g.distance > 0) || g.distance === 5) return null;
   if (!/^(ft|feet|pi|pieds?|')?\.?$/i.test(String(g.units ?? "ft").trim())) return null; // feet only (5 ft squares)

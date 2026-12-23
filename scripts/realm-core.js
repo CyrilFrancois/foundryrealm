@@ -24,9 +24,14 @@ export const DEFAULT_TILE = "grass";
 /** The library's own voxel scale (phase 5c sampler, D-31): 10 ft per hex, whatever the hex size in pixels. */
 export const FT_PER_HEX = 10;
 export const SCALES = {
-  local: { distance: 10, units: "ft" },
+  local: { distance: 10, units: "ft" }, // a village, a neighbourhood (D-31: 10 ft hex, 5 ft character)
+  building: { distance: 10, units: "ft" }, // inside a building (D-40: life-size like a village; local library tiles)
   realm: { distance: 6, units: "mi" }, // a realm hex is a day's walk split in four (hypothesis: the GM may change it)
 };
+/** The library a scale level draws from (a building's inside uses the village tiles). */
+export const libraryScale = (scale) => (scale === "realm" ? "realm" : "local");
+/** The sentence the GM reads when R is pressed on autotiled terrain (D-40.1). */
+export const AUTOTILED = "this tile shapes itself from its neighbours: a road, river, bridge or wall takes its direction from what it joins";
 export const MAX_SIDE = 12;
 export const MIN_HEX = 50; // Foundry's minimum grid size (https://foundryvtt.com/article/scenes/, read 2026-12-16)
 
@@ -139,7 +144,7 @@ function clearModel(cells, a) {
  *   { op: "place", key, tile, entry } | { op: "rotate", key, by } | { op: "remove", key } | { op: "attrs", key, attrs }
  * Returns { realm, changed: [keys] } or throws a sentence the GM reads.
  */
-export function applyEdit(realm, edit) {
+export function applyEdit(realm, edit, lib = null) {
   const next = clone(realm);
   const cells = next.cells;
   const k = edit.key;
@@ -152,10 +157,14 @@ export function applyEdit(realm, edit) {
     // whatever stood on the cells it covers goes (a model under any of them is cleared whole)
     for (const x of fp) { const ax = anchorOf(next, x); for (const [y, c] of Object.entries(cells)) if (y === ax || c.part === ax) changed.add(y); clearModel(cells, ax); }
     clearModel(cells, a);
-    cells[k] = { tile: edit.tile, rot: edit.rot ?? 0, attrs: {} };
+    cells[k] = { tile: edit.tile, rot: edit.rot ?? 0, attrs: { ...(edit.attrs ?? {}) } };
     for (const x of fp.slice(1)) cells[x] = { part: k };
     fp.forEach((x) => changed.add(x));
   } else if (edit.op === "rotate") {
+    // D-40.1: terrain is autotiled (D-37), its rotation is never read; a turn that changes nothing is refused, not « ok »
+    const entry = lib?.get(cells[a].tile) ?? edit.entry;
+    if (!entry) throw new Error(`rotate needs the library entry of « ${cells[a].tile} »`);
+    if (entry.kind !== "fixed") throw new Error(AUTOTILED);
     cells[a].rot = (((cells[a].rot ?? 0) + (edit.by ?? 1)) % 6 + 6) % 6;
   } else if (edit.op === "remove") {
     clearModel(cells, a);
@@ -167,6 +176,29 @@ export function applyEdit(realm, edit) {
 }
 
 /* ------------------------------------------------ the layout ------------------------------------------------ */
+
+/**
+ * The levels of a fixed tile: a GM tile imported from an establishment keeps every generated level (D-40.5),
+ * { levels: { "1": path, "2": path }, level: n } ; a library tile has one building and no levels.
+ */
+export const tileLevels = (entry) => Object.keys(entry?.levels ?? {}).map(Number).filter((n) => Number.isInteger(n)).sort((a, b) => a - b);
+/** Which level a cell shows: its own override, else the tile's current level, else its highest. */
+export function cellLevel(entry, cell) {
+  const ls = tileLevels(entry);
+  if (!ls.length) return null;
+  const want = Number(cell?.attrs?.level ?? entry.level);
+  return ls.includes(want) ? want : ls.at(-1);
+}
+/** The key of the building file a cell needs: the tile id, or « id@level » for a tile with levels. */
+export function buildingKey(entry, cell) {
+  const l = cellLevel(entry, cell);
+  return l === null ? entry.id : `${entry.id}@${l}`;
+}
+/** Where that building file is: the entry's building, or its level's. */
+export function buildingPath(entry, bkey) {
+  const l = bkey.split("@")[1];
+  return l === undefined ? entry.building : entry.levels[l];
+}
 
 /** The building body a fixed model compiles from (verify.mjs storedBuilding, same rule; tested equal). */
 export const storedBuilding = (doc) => (doc.form === "matrix" ? { form: "matrix", ...(doc.kind === "prop" ? { kind: "prop" } : {}), ...doc.body } : doc.body);
@@ -196,10 +228,14 @@ export function realmLayout(realm, lib, buildings) {
     if (entry?.kind === "terrain") hexes.push({ q, r, terrain: entry.terrain, elevation });
     else hexes.push({ q, r, terrain: "grass", elevation });
     if (c.part || entry?.kind !== "fixed") continue;
-    const doc = buildings.get(entry.id);
-    if (!doc) throw new Error(`the building file of « ${entry.name} » is not loaded`);
-    const fp = Object.entries(realm.cells).filter(([x, y]) => x === k || y.part === k).map(([x]) => { const [fq, fr] = x.split(",").map(Number); return { q: fq, r: fr }; });
-    establishments.push({ id: `cell-${q}_${r}`, footprint: fp, rotation: anchor.rot ?? 0, level: 1, assets: { 1: { building: storedBuilding(doc) } } });
+    const bk = buildingKey(entry, anchor);
+    const doc = buildings.get(bk);
+    if (!doc) throw new Error(`the building file of « ${entry.name} »${bk !== entry.id ? ` (level ${bk.split("@")[1]})` : ""} is not loaded`);
+    // the footprint in the entry's own offset order: a building's walls (its door, its street walls) are numbered in
+    // footprint order (compile.mjs siteOf), the order its file was written and verified for (verify.mjs SHAPES)
+    const fp = (entry.offsets ?? [[0, 0]]).map(([dq, dr]) => ({ q: q + dq, r: r + dr }));
+    const level = Number(bk.split("@")[1] ?? 1);
+    establishments.push({ id: `cell-${q}_${r}`, footprint: fp, rotation: anchor.rot ?? 0, level, assets: { [level]: { building: storedBuilding(doc) } } });
   }
   return { format: "foundryrealm.layout", name: "realm", grid: { type: "hexoddr", size: realm.hexSize }, scale: { ftPerPx: FT_PER_HEX / realm.hexSize }, hexes, establishments };
 }
@@ -342,6 +378,207 @@ export function importRealm(text, lib = null) {
   const errs = validateRealm(doc.realm, lib);
   if (errs.length) throw new Error(`the scene file is not valid: ${errs.join("; ")}`);
   return { name: String(doc.name ?? "FoundryRealm scene"), realm: doc.realm };
+}
+
+/* ------------------------------------------------ characters (D-35, D-40.3) ------------------------------------------------ */
+
+/** A realm-scale token: a third of a hex (D-40.3). */
+export const REALM_TOKEN = 1 / 3;
+/** A character is 5 ft across (D-31). */
+export const CHARACTER_FT = 5;
+/**
+ * A token's default size on this realm, in grid spaces: a third of a hex on the realm map; life-size in a village or a
+ * building (5 ft over the hex's own feet: 0.5 on a 10 ft hex). The GM's own value (realm.tokenSize) wins.
+ */
+export function defaultTokenSize(realm) {
+  if (realm.scale === "realm") return REALM_TOKEN;
+  const ft = /^(ft|feet|')$/i.test(String(realm.units ?? "ft").trim()) ? Number(realm.distance) : NaN;
+  return ft > 0 ? CHARACTER_FT / ft : REALM_TOKEN;
+}
+export function tokenSize(realm) {
+  const own = Number(realm?.tokenSize);
+  return own > 0 ? own : defaultTokenSize(realm);
+}
+/** « Show characters in voxel » (D-35): a scene setting, on unless the GM turned it off. */
+export const showTokens3D = (realm) => realm?.showTokens3D !== false;
+
+/* ------------------------------------------------ nesting (D-34, D-40.2) ------------------------------------------------ */
+
+/** The « enter scene » link a cell carries: { scene, cell? } or null (attrs.enter on the cell or its anchor). */
+export function enterLink(realm, k) {
+  const a = anchorOf(realm, k);
+  const e = realm?.cells?.[a]?.attrs?.enter;
+  return e && typeof e.scene === "string" && e.scene ? { scene: e.scene, ...(typeof e.cell === "string" && e.cell ? { cell: e.cell } : {}) } : null;
+}
+/** The cell a party enters a scene by: the link's cell, else the scene's own entry, else its middle cell. */
+export function entryCell(realm, link = null) {
+  for (const k of [link?.cell, realm.entry]) if (k && realm.cells[k] && !realm.cells[k].part) return k;
+  const keys = Object.keys(realm.cells);
+  const pts = keys.map((k) => k.split(",").map(Number));
+  const mq = pts.reduce((s, p) => s + p[0], 0) / pts.length, mr = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  let best = keys[0], d = Infinity;
+  for (const [i, [q, r]] of pts.entries()) { const x = Math.abs(q - mq) + Math.abs(r - mr) + Math.abs(q + r - mq - mr); if (x < d) { d = x; best = keys[i]; } }
+  return best;
+}
+/**
+ * Where n tokens of size `size` (grid spaces) stand inside one hex, as offsets from its centre in px: in a ring round
+ * the centre, each a token apart, so a party never stacks on one point. hexSize in px.
+ */
+export function partyOffsets(n, size, hexSize) {
+  if (n <= 1) return [{ x: 0, y: 0 }];
+  // every token's centre stays inside the hex's inner circle less the token's own half-width (a 0.5 token on a 10 ft
+  // hex: 100 px from the centre at most), so the whole party stands on the entry cell; a big party overlaps rather
+  // than spill onto the neighbours (a wall, a house)
+  const maxDist = Math.max(0, hexSize / 2 - (size * hexSize) / 2);
+  const rings = Math.ceil((n - 1) / 6);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const ring = Math.ceil(i / 6), a = ((i - 1) % 6) * Math.PI / 3 + (ring % 2 ? 0 : Math.PI / 6);
+    const d = maxDist * ring / rings;
+    out.push(i === 0 ? { x: 0, y: 0 } : { x: Math.round(Math.cos(a) * d), y: Math.round(Math.sin(a) * d) });
+  }
+  return out;
+}
+/** A token's size in px on a hex-rows grid (Foundry 14.371 TokenDocument#getSize, common/documents/token.mjs 480–493). */
+export function tokenPx(w, hexSize) {
+  const g = makeGrid("hexoddr", hexSize);
+  return { width: w * g.sizeX, height: (0.75 * Math.floor(w) + 0.5 * (w % 1) + 0.25) * g.sizeY };
+}
+/**
+ * The breadcrumb a scene keeps (flag foundryrealm.nest, D-40.2): { parent: scene id, cell: the cell of the parent the
+ * party left by, tokens: [{ actorId, x, y, width, height, name }] as they stood there }.
+ */
+export function validateNest(nest) {
+  const e = [];
+  if (!nest || typeof nest !== "object") return ["no breadcrumb"];
+  if (typeof nest.parent !== "string" || !nest.parent) e.push("parent is a scene id");
+  if (typeof nest.cell !== "string" || !/^-?\d+,-?\d+$/.test(nest.cell)) e.push("cell is q,r");
+  if (!Array.isArray(nest.tokens)) e.push("tokens is a list");
+  return e;
+}
+/** The chain from the top scene down to this one: [{ id, name }], following each scene's parent (no loops). */
+export function breadcrumbChain(sceneId, getScene) {
+  const out = [];
+  const seen = new Set();
+  let id = sceneId;
+  while (id && !seen.has(id) && out.length < 12) {
+    seen.add(id);
+    const s = getScene(id);
+    if (!s) break;
+    out.unshift({ id, name: s.name });
+    id = s.nest?.parent ?? null;
+  }
+  return out;
+}
+
+/* ------------------------------------------------ GM tiles (D-40.4) ------------------------------------------------ */
+
+/** A GM tile's id: « gm- » and a slug of its name, made unique against the ids already taken. */
+export function gmTileId(name, taken) {
+  const slug = String(name ?? "tile").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "tile";
+  let id = `gm-${slug}`, n = 2;
+  while (taken.has(id)) id = `gm-${slug}-${n++}`;
+  return id;
+}
+/** Library offsets for a footprint header { hexes, shape } (the verifier's SHAPES, same order: tested equal). */
+export const SHAPE_OFFSETS = {
+  1: [[[0, 0]]],
+  2: [[[0, 0], [1, 0]], [[0, 0], [1, -1]], [[0, 0], [0, 1]]],
+  3: [[[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, -1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [1, 0], [1, 1]]],
+};
+/**
+ * The library record of a GM tile made from an accepted building file: the fields the panel, the build and the movement
+ * read. paths: { building, top } where Foundry serves them (the world's data, never the module).
+ */
+export function gmTileRecord(doc, { id, paths, movement = "blocked", category = "gm", description = null }) {
+  const offsets = SHAPE_OFFSETS[doc.footprint?.hexes]?.[doc.footprint?.shape ?? 0];
+  if (!offsets) throw new Error(`no library footprint ${doc.footprint?.hexes} hex(es), shape ${doc.footprint?.shape}`);
+  return { id, scale: "local", category, name: String(doc.name ?? id), description: String(description ?? doc.description ?? ""),
+    movement, behaviour: { type: "none" }, attributes: {}, madeBy: "gm", kind: "fixed", form: doc.form, footprint: { hexes: offsets.length, shape: doc.footprint.shape ?? 0 },
+    terrain: null, elevation: 0, offsets, top: paths.top, building: paths.building };
+}
+/** Every reason a GM tile record cannot join the library (empty = it can). */
+export function validateGmTile(t) {
+  const e = [];
+  if (!t || typeof t !== "object") return ["not an object"];
+  if (!/^gm-[a-z0-9-]+$/.test(t.id ?? "")) e.push(`id « ${t.id} » is gm-<name>`);
+  if (t.madeBy !== "gm") e.push("madeBy is gm");
+  if (!["fixed", "terrain"].includes(t.kind)) e.push("kind is fixed or terrain");
+  if (t.kind === "fixed" && !(typeof t.building === "string" || Object.keys(t.levels ?? {}).length)) e.push("a fixed tile has a building file");
+  if (t.kind === "terrain" && typeof t.terrain !== "string") e.push("a terrain tile has a terrain word");
+  if (!Array.isArray(t.offsets) || !t.offsets.length) e.push("offsets is a list of [dq, dr]");
+  for (const p of [t.building, t.top, ...Object.values(t.levels ?? {})]) if (p && (/^modules\//.test(p) || /(^|\/)library\//.test(p))) e.push(`${p}: a GM tile lives in the world's data, never in the module's library`);
+  return e;
+}
+
+/* ------------------------------------------------ import a layout scene (D-40.5) ------------------------------------------------ */
+
+/** A phase 2 layout's terrain word → the library tile drawn with that word (null: none in the library). */
+export function terrainTile(word, lib) {
+  if (word === "water") return lib.has("river") ? "river" : null;
+  const order = ["grass", "dirt-road", "plaza", "wheat-field", "stone-wall"];
+  const all = [...lib.values()].filter((t) => t.kind === "terrain" && t.scale === "local" && t.terrain === word && t.madeBy !== "gm");
+  all.sort((a, b) => ((order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99)));
+  return all[0]?.id ?? null;
+}
+/**
+ * A layout scene (the D-14 image grid: buildLayout's JSON) → a realm, without regenerating anything:
+ *   - each hex becomes a cell of the terrain tile drawn with its word (a word the library lacks gets a world terrain
+ *     tile « gm-terrain-<word> », drawn by the same generator style);
+ *   - each establishment becomes a GM tile carrying its building at every level it has (the files are written by the
+ *     caller: paths(estId, level) says where), anchored on its first footprint hex, at its rotation and level.
+ * Returns { realm, tiles: [GM tile records], files: [{ estId, level, doc }], skipped: [{ id, why }] }.
+ */
+export function realmFromLayout(layout, lib, { src, width, height, paths, taken = new Set() }) {
+  const hexSize = Math.round(layout.grid?.size ?? 0);
+  if (!(hexSize >= MIN_HEX)) throw new Error(`the layout has no hex size (grid.size ${layout.grid?.size})`);
+  if (!/^hexoddr$/i.test(layout.grid?.typeName ?? "") && layout.grid?.type !== 2) throw new Error(`the layout's grid is ${layout.grid?.typeName ?? layout.grid?.type}, a FoundryRealm scene is hex rows (HEXODDR)`);
+  const distance = Number(layout.scale?.distance ?? 10), units = String(layout.scale?.units ?? "ft");
+  const cells = {}, tiles = [], files = [], skipped = [];
+  const ids = new Set(taken);
+  const terrainIds = new Map();
+  for (const h of layout.hexes) {
+    if (h.terrain === "void") continue;
+    let tile = h.terrain === "building" ? DEFAULT_TILE : terrainTile(h.terrain, lib);
+    if (!tile) {
+      if (!terrainIds.has(h.terrain)) {
+        const id = gmTileId(`terrain ${h.terrain}`, ids); ids.add(id); terrainIds.set(h.terrain, id);
+        tiles.push({ id, scale: "local", category: "gm", name: h.terrain, description: `Imported ground « ${h.terrain} ».`, movement: "open", behaviour: { type: "none" }, attributes: {},
+          madeBy: "gm", kind: "terrain", form: null, footprint: { hexes: 1, shape: 0 }, terrain: h.terrain, elevation: 0, offsets: [[0, 0]], top: null, building: null, origin: "import" });
+      }
+      tile = terrainIds.get(h.terrain);
+    }
+    const attrs = {};
+    if (Number.isFinite(h.elevation) && h.elevation) attrs.elevation = h.elevation;
+    cells[key(h.q, h.r)] = { tile, rot: 0, attrs };
+  }
+  for (const e of layout.establishments ?? []) {
+    const fp = (e.footprint ?? []).filter((f) => cells[key(f.q, f.r)]);
+    if (!fp.length || fp.length !== (e.footprint ?? []).length) { skipped.push({ id: e.id, why: "a footprint hex is outside the grid" }); continue; }
+    const levels = Object.entries(e.assets ?? {}).filter(([, a]) => a?.building).map(([l, a]) => [Number(l), a.building]);
+    if (!levels.length) { skipped.push({ id: e.id, why: "no generated building at any level" }); continue; }
+    const id = gmTileId(e.name || e.id, ids); ids.add(id);
+    const a = fp[0];
+    const offsets = fp.map((f) => [f.q - a.q, f.r - a.r]);
+    const lv = {};
+    for (const [l, b] of levels) {
+      const matrix = b.form === "matrix";
+      const { form: _f, kind, ...body } = b;
+      const doc = { format: "foundryrealm.building", version: 1, name: e.name || e.id, description: e.description ?? "", form: matrix ? "matrix" : "parts",
+        ...(matrix && kind ? { kind } : {}), footprint: { establishment: e.id, hexes: fp.length }, body: matrix ? body : b };
+      lv[l] = paths(id, l);
+      files.push({ tileId: id, estId: e.id, level: l, doc, path: lv[l] });
+    }
+    const have = levels.map(([l]) => l);
+    const level = have.includes(Number(e.level)) ? Number(e.level) : have.at(-1);
+    tiles.push({ id, scale: "local", category: "gm", name: e.name || e.id, description: e.description ?? "", movement: "blocked", behaviour: { type: "none" }, attributes: {},
+      madeBy: "gm", kind: "fixed", form: null, footprint: { hexes: fp.length, shape: null }, terrain: null, elevation: 0, offsets, top: null, building: null,
+      levels: lv, level, origin: "import", establishment: e.id });
+    for (const f of fp.slice(1)) cells[key(f.q, f.r)] = { part: key(a.q, a.r) };
+    cells[key(a.q, a.r)] = { tile: id, rot: Number(e.rotation) || 0, attrs: {} };
+  }
+  const realm = { version: REALM_VERSION, shape: { type: "image", src, width, height }, scale: "local", hexSize, distance, units, cells };
+  return { realm, tiles, files, skipped };
 }
 
 export { DIRS };

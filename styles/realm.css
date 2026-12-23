@@ -25,3 +25,11 @@
 #foundryrealm-panel .fr-empty { opacity: .8; padding: 8px; }
 .foundryrealm-scene-actions { margin-top: 4px; }
 .foundryrealm-create .fr-sides input { width: 3.5em; }
+/* phase 5d part 2: GM tiles' category, the breadcrumb bar (every user), the way back (GM) */
+#foundryrealm-panel .fr-cat.fr-gm { color: var(--fr-gm-tile); font-weight: bold; }
+#foundryrealm-panel .fr-crumbs { font-size: 12px; opacity: 0.85; margin: 4px 0; }
+#foundryrealm-breadcrumb { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; gap: 8px; align-items: center;
+  padding: 4px 12px; border-radius: 6px; background: rgba(20, 18, 14, 0.82); color: #f0e6d2; font-size: 13px; pointer-events: auto; }
+#foundryrealm-breadcrumb .fr-crumb.here { font-weight: bold; color: #ffd27a; }
+#foundryrealm-breadcrumb i { font-size: 10px; opacity: 0.6; }
+#foundryrealm-breadcrumb button { width: auto; height: 22px; line-height: 20px; font-size: 12px; padding: 0 8px; margin-left: 6px; }

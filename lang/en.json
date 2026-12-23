@@ -221,7 +221,18 @@
         "Cells": "Cells",
         "Undo": "Undo steps",
         "Export": "Export",
-        "Rebuild": "Rebuild every hex"
+        "Rebuild": "Rebuild every hex",
+        "Level": "Level",
+        "Enter": "Enter scene",
+        "EnterNone": "(none)",
+        "EnterHint": "The GM moves the selected tokens ({n} selected) into the linked scene.",
+        "GmTiles": "GM tiles",
+        "Entry": "Entry cell",
+        "EntryAuto": "middle, automatic",
+        "SetEntry": "Make the selected cell the entry",
+        "TokenSize": "Character size (spaces)",
+        "TokenSizeHint": "Tokens on this scene are {size} of a grid space; empty = the level default.",
+        "Show3D": "Show characters in voxel"
       },
       "Movement": {
         "open": "open",
@@ -232,7 +243,8 @@
       },
       "Scale": {
         "local": "Local (10 ft hexes)",
-        "realm": "Realm (6 mile hexes)"
+        "realm": "Realm (6 mile hexes)",
+        "building": "Building (10 ft hexes, inside)"
       },
       "Create": {
         "Title": "Create a FoundryRealm scene",
@@ -251,7 +263,10 @@
         "Title": "Import a FoundryRealm scene",
         "File": "Scene file (.json)",
         "Hint": "A file written by « Export » in the editor's Grid tab.",
-        "Button": "Import"
+        "Button": "Import",
+        "Layout": "Or a layout scene",
+        "LayoutHint": "A village scene with its hex layout: a new FoundryRealm scene over the same map, its buildings kept as GM tiles.",
+        "LayoutName": "{name} (FoundryRealm)"
       },
       "Sidebar": {
         "Create": "Create FoundryRealm scene",
@@ -278,6 +293,35 @@
         "Building": "The building file of « {name} » could not be read (HTTP {status}).",
         "Upload": "Upload of {name} failed.",
         "Image": "The image {src} could not be read."
+      },
+      "Autotiled": "R does not turn this tile: it shapes itself from its neighbours (a road, river, bridge or wall takes its direction from what it joins). R turns buildings and props.",
+      "Nest": {
+        "Enter": "Enter",
+        "Back": "Back",
+        "NoLink": "This cell leads to no scene.",
+        "NoTarget": "The scene {id} is gone or is not a FoundryRealm scene.",
+        "Self": "A cell cannot lead to its own scene.",
+        "NoTokens": "Select the party tokens to move first.",
+        "NoCrumb": "No way back: this scene keeps no breadcrumb ({why}).",
+        "OtherParent": "The party in this scene came from « {name} »: bring them back first (one way back per scene)."
+      },
+      "NewTile": {
+        "Button": "New tile",
+        "Title": "New tile",
+        "Name": "Name",
+        "Footprint": "Hexes",
+        "Description": "Description",
+        "File": "Or paste a building file (5b)",
+        "WatcherOn": "The local builder is connected: « From a description » asks Claude.",
+        "NoWatcher": "« From a description » needs the local builder (voxel/foundry/watch.mjs) connected to this world; it is not. Paste a building file instead.",
+        "FromDescription": "From a description",
+        "FromFile": "From a pasted file",
+        "NeedDescription": "Write a description first.",
+        "Queued": "Asked the local builder: the tile appears in the library when it is ready.",
+        "Stored": "« {name} » added to this world’s library (GM tile).",
+        "Refused": "The building file was refused at the {stage} gate.",
+        "Verdict": "Why the file was refused",
+        "Edges": "Refused: built alone it leaves {n} mismatched edge(s) ({what})."
       }
     }
   }

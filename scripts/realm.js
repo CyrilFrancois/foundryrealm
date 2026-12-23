@@ -36,26 +36,34 @@ export const isRealmScene = (scene) => !!getRealm(scene);
 
 /* ------------------------------------------------ the library ------------------------------------------------ */
 
-let library = null; // { index, lib: Map id → entry, buildings: Map id → doc }
+let library = null; // { index, lib: Map id → entry, buildings: Map building key (id or id@level) → doc }
+/** Forget the loaded library (a GM tile was added or removed): the next read takes the world's list again. */
+export function resetLibrary() { library = null; }
 /** The shipped library (module/library/index.json) plus the world's GM-made tiles (setting « gmTiles », part 2). */
 export async function loadLibrary() {
   if (library) return library;
   const res = await fetch(modPath("library/index.json"));
   if (!res.ok) throw new Error(L("Error.Library", { status: res.status }));
   const index = await res.json();
-  const gm = (game.settings.get(MODULE_ID, "gmTiles") ?? []).map((t) => ({ ...t, madeBy: "gm" }));
+  const gm = (game.settings.get(MODULE_ID, "gmTiles") ?? []).filter((t) => !R.validateGmTile({ ...t, madeBy: "gm" }).length).map((t) => ({ ...t, madeBy: "gm" }));
   library = { index, lib: new Map([...index.tiles, ...gm].map((t) => [t.id, t])), buildings: new Map() };
   return library;
 }
 /** Load the building files the realm's fixed models need (each once). */
 async function needBuildings(realm) {
   const { lib, buildings } = await loadLibrary();
-  const ids = new Set(Object.values(realm.cells).filter((c) => c.tile).map((c) => c.tile).filter((id) => lib.get(id)?.kind === "fixed" && !buildings.has(id)));
-  await Promise.all([...ids].map(async (id) => {
-    const e = lib.get(id);
-    const res = await fetch(e.madeBy === "gm" ? e.building : modPath(e.building));
+  const keys = new Map();
+  for (const c of Object.values(realm.cells)) {
+    const e = c.tile && lib.get(c.tile);
+    if (e?.kind !== "fixed") continue;
+    const k = R.buildingKey(e, c);
+    if (!buildings.has(k)) keys.set(k, e);
+  }
+  await pool([...keys].map(([k, e]) => async () => {
+    const p = R.buildingPath(e, k);
+    const res = await fetch(e.madeBy === "gm" ? p : modPath(p));
     if (!res.ok) throw new Error(L("Error.Building", { name: e.name, status: res.status }));
-    buildings.set(id, await res.json());
+    buildings.set(k, await res.json());
   }));
 }
 
@@ -205,7 +213,13 @@ export function editRealm(scene, edit, { isolate = null } = {}) {
     const { lib } = await loadLibrary();
     if (edit.op === "place") edit = { ...edit, entry: lib.get(edit.tile) };
     if (edit.op === "place" && !edit.entry) throw new Error(L("Error.NoTile", { id: edit.tile }));
-    const { realm: next, changed } = R.applyEdit(realm, edit);
+    let applied;
+    try { applied = R.applyEdit(realm, edit, lib); }
+    catch (e) { // a refused edit (R on autotiled terrain, a model that does not fit) changes nothing and says why
+      const r = { ok: false, refused: e.message === R.AUTOTILED ? "autotiled" : "edit", reason: e.message === R.AUTOTILED ? L("Autotiled") : e.message };
+      ui.notifications.warn(r.reason); lastResult.value = r; panel?.refresh(); return r;
+    }
+    const { realm: next, changed } = applied;
     const r = await syncRealm(scene, next, { gateKeys: changed, isolate });
     r.changed = changed;
     if (r.ok) { const s = undoStacks.get(scene.id) ?? []; s.push(realm); undoStacks.set(scene.id, s.slice(-50)); }
@@ -292,7 +306,7 @@ async function createDialog() {
     <p class="hint fr-hexagon fr-count"></p>
     <div class="form-group fr-image" hidden><label>${L("Create.ImageFile")}</label><input name="src" type="text" placeholder="worlds/…/map.webp"></div>
     <div class="form-group"><label>${L("Create.HexSize")}</label><input name="hexSize" type="number" min="${R.MIN_HEX}" step="10" value="200"></div>
-    <div class="form-group"><label>${L("Create.Scale")}</label><select name="scale"><option value="local">${L("Scale.local")}</option><option value="realm">${L("Scale.realm")}</option></select></div>
+    <div class="form-group"><label>${L("Create.Scale")}</label><select name="scale">${Object.keys(R.SCALES).map((x) => `<option value="${x}">${L(`Scale.${x}`)}</option>`).join("")}</select></div>
   </div>`;
   const data = await foundry.applications.api.DialogV2.wait({
     window: { title: L("Create.Title") }, content, rejectClose: false,
@@ -326,15 +340,344 @@ async function createDialog() {
 }
 
 async function importDialog() {
-  const content = `<div class="form-group"><label>${L("Import.File")}</label><input type="file" name="file" accept=".json,application/json"></div><p class="hint">${L("Import.Hint")}</p>`;
-  const file = await foundry.applications.api.DialogV2.wait({
+  const layouts = game.scenes.filter((x) => x.getFlag(MODULE_ID, "village") && !isRealmScene(x));
+  const content = `<div class="form-group"><label>${L("Import.File")}</label><input type="file" name="file" accept=".json,application/json"></div><p class="hint">${L("Import.Hint")}</p>
+    ${layouts.length ? `<div class="form-group"><label>${L("Import.Layout")}</label><select name="layout"><option value="">—</option>${layouts.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div><p class="hint">${L("Import.LayoutHint")}</p>` : ""}`;
+  const pick = await foundry.applications.api.DialogV2.wait({
     window: { title: L("Import.Title") }, content, rejectClose: false,
-    buttons: [{ action: "import", label: L("Import.Button"), default: true, callback: (_e, button) => button.form.elements.file.files[0] ?? null }],
+    buttons: [{ action: "import", label: L("Import.Button"), default: true, callback: (_e, button) => ({ file: button.form.elements.file.files[0] ?? null, layout: button.form.elements.layout?.value || null }) }],
   });
+  if (pick?.layout) {
+    const note = ui.notifications.info(L("Building"), { progress: true });
+    try {
+      const r = await importLayoutScene(game.scenes.get(pick.layout));
+      note.update({ pct: 1, message: L("Imported", { name: r.scene.name }) });
+      lastImport.value = r;
+      return r;
+    } catch (e) { note.update({ pct: 1, message: e.message }); throw e; }
+  }
+  const file = pick?.file;
   if (!file) return null;
   const r = await importRealmText(await foundry.utils.readTextFromFile(file));
   ui.notifications.info(L("Imported", { name: r.scene.name }));
   return r;
+}
+
+
+/* ------------------------------------------------ scene settings (D-40.3) ------------------------------------------------ */
+
+/** Change fields of the realm flag that need no voxel build (level, token size, voxel toggle, entry cell), in the
+ *  scene's queue so an edit running at the same time keeps them. Tokens are resized when the size changes. */
+export function setRealmFields(scene, fields) {
+  return queued(scene, async () => {
+    if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+    const realm = getRealm(scene);
+    if (!realm) throw new Error(L("Error.NotRealm"));
+    const next = { ...realm, ...fields };
+    for (const [k, v] of Object.entries(fields)) if (v === null || v === "") delete next[k];
+    if (fields.scale && !R.SCALES[fields.scale]) throw new Error(`scale ${fields.scale}`);
+    if (fields.scale) Object.assign(next, R.SCALES[fields.scale]);
+    const errs = R.validateRealm(next);
+    if (errs.length) throw new Error(errs.join("; "));
+    const before = R.tokenSize(realm);
+    await scene.update({ [`flags.${MODULE_ID}.realm`]: foundry.data.operators.ForcedReplacement.create(next),
+      ...(fields.scale ? { "grid.distance": next.distance, "grid.units": next.units } : {}) });
+    const r = { ok: true, fields, resized: R.tokenSize(next) !== before ? await resizeTokens(scene) : 0 };
+    panel?.refresh(); renderBreadcrumb();
+    return r;
+  });
+}
+
+/** Every token of the scene at the scene's character size (its actor's own size in spaces × the level's size). */
+export async function resizeTokens(scene) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  const realm = getRealm(scene);
+  if (!realm) return 0;
+  const k = R.tokenSize(realm);
+  const ups = [];
+  for (const t of scene.tokens) {
+    const base = Number(t.actor?.prototypeToken?.width) || 1;
+    const w = Math.round(base * k * 1000) / 1000;
+    if (Math.abs(t.width - w) < 1e-3 && Math.abs(t.height - w) < 1e-3) continue;
+    // the token keeps its centre (sizes in px as Foundry computes them on hex rows)
+    const o = R.tokenPx(t.width, realm.hexSize), n = R.tokenPx(w, realm.hexSize);
+    const cx = t.x + o.width / 2, cy = t.y + o.height / 2;
+    ups.push({ _id: t.id, width: w, height: w, x: Math.round(cx - n.width / 2), y: Math.round(cy - n.height / 2),
+      ...(game.system.id === "pf2e" ? { "flags.pf2e.linkToActorSize": false } : {}) });
+  }
+  if (ups.length) await scene.updateEmbeddedDocuments("Token", ups);
+  return ups.length;
+}
+
+/* ------------------------------------------------ nesting (D-34, D-40.2) ------------------------------------------------ */
+
+export const getNest = (scene) => scene?.getFlag?.(MODULE_ID, "nest") ?? null;
+const centreOf = (realm, k) => { const [q, r] = k.split(",").map(Number); return cubeToPoint(makeGrid("hexoddr", realm.hexSize), { q, r }); };
+
+/** Switch the table to a scene through Foundry's own scene change: everyone when the left scene was the active one,
+ *  else only this GM. */
+async function goTo(from, to) {
+  if (from.active) await to.activate();
+  else await to.view();
+}
+
+/**
+ * « Enter »: the tokens the GM chose (default: the selected ones) leave this scene by cell k and appear on the linked
+ * scene's entry cell, at that scene's character size. The breadcrumb (parent scene, cell, where each token stood) is
+ * written on the target scene's flag BEFORE anything moves, so it survives a reload. GM only.
+ */
+export async function enterScene(scene, k, { tokens = null } = {}) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  const realm = getRealm(scene);
+  const link = realm && R.enterLink(realm, k);
+  if (!link) throw new Error(L("Nest.NoLink"));
+  const target = game.scenes.get(link.scene);
+  if (!target || !isRealmScene(target)) throw new Error(L("Nest.NoTarget", { id: link.scene }));
+  if (target.id === scene.id) throw new Error(L("Nest.Self"));
+  const docs = (tokens ?? (canvas.scene?.id === scene.id ? canvas.tokens.controlled.map((t) => t.document) : [])).filter((d) => d?.parent?.id === scene.id);
+  if (!docs.length) throw new Error(L("Nest.NoTokens"));
+  const tr = getRealm(target);
+  const cell = R.entryCell(tr, link);
+  const size = R.tokenSize(tr);
+  const c = centreOf(tr, cell);
+  const offs = R.partyOffsets(docs.length, size, tr.hexSize);
+  // one breadcrumb per scene: a second group entering from the same parent joins it; from another parent is refused
+  // (its way back would overwrite the first group's)
+  const prev = getNest(target);
+  if (prev && !R.validateNest(prev).length && prev.parent !== scene.id) throw new Error(L("Nest.OtherParent", { name: game.scenes.get(prev.parent)?.name ?? prev.parent }));
+  const kept = prev && prev.parent === scene.id ? prev.tokens.filter((b) => target.tokens.has(b.id)) : [];
+  const stood = docs.map((d) => ({ actorId: d.actorId, name: d.name, x: d.x, y: d.y, width: d.width, height: d.height, elevation: d.elevation ?? 0 }));
+  const nest = { parent: scene.id, cell: k, at: Date.now(), by: game.user.id, tokens: [...kept, ...stood] };
+  const writeNest = (n) => target.update({ [`flags.${MODULE_ID}.nest`]: foundry.data.operators.ForcedReplacement.create(n) });
+  await writeNest(nest); // before anything moves: a reload or a crash midway keeps the way back
+  const datas = docs.map((d, i) => {
+    const o = d.toObject();
+    delete o._id;
+    const w = Math.round((Number(d.actor?.prototypeToken?.width) || 1) * size * 1000) / 1000;
+    const px = R.tokenPx(w, tr.hexSize);
+    return foundry.utils.mergeObject(o, { width: w, height: w, elevation: 0,
+      x: Math.round(c.x + offs[i].x - px.width / 2), y: Math.round(c.y + offs[i].y - px.height / 2),
+      [`flags.${MODULE_ID}.keepSize`]: true, ...(game.system.id === "pf2e" ? { "flags.pf2e.linkToActorSize": false } : {}) });
+  });
+  const made = await target.createEmbeddedDocuments("Token", datas);
+  // each place it stood is tied to the token made from it: Back moves exactly those tokens
+  await writeNest({ ...nest, tokens: [...kept, ...stood.map((b, i) => ({ ...b, id: made[i]?.id ?? null }))] });
+  await scene.deleteEmbeddedDocuments("Token", docs.map((d) => d.id));
+  await goTo(scene, target);
+  return { ok: true, from: scene.id, to: target.id, cell, tokens: made.map((t) => t.id), size };
+}
+
+/**
+ * « Back »: the tokens of the party (the ones the breadcrumb names, by actor) go back to the parent scene where each one
+ * stood when it left; the breadcrumb is cleared. Read from the scene flag, so it works after a reload. GM only.
+ */
+export async function backScene(scene) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  const nest = getNest(scene);
+  const errs = R.validateNest(nest);
+  if (errs.length) throw new Error(L("Nest.NoCrumb", { why: errs.join("; ") }));
+  const parent = game.scenes.get(nest.parent);
+  if (!parent) throw new Error(L("Nest.NoTarget", { id: nest.parent }));
+  // the tokens Enter made (by id); a breadcrumb written before their ids (a crash midway) matches one token per entry by actor
+  const pairs = [];
+  const used = new Set();
+  for (const b of nest.tokens) {
+    const t = (b.id && scene.tokens.get(b.id)) || (!b.id && b.actorId && scene.tokens.find((x) => x.actorId === b.actorId && !used.has(x.id)));
+    if (t && !used.has(t.id)) { used.add(t.id); pairs.push([t, b]); }
+  }
+  const here = pairs.map(([t]) => t);
+  const datas = pairs.map(([t, b]) => {
+    const o = t.toObject();
+    delete o._id;
+    return foundry.utils.mergeObject(o, { x: b.x, y: b.y, width: b.width, height: b.height, elevation: b.elevation ?? 0, [`flags.${MODULE_ID}.keepSize`]: true });
+  });
+  const made = datas.length ? await parent.createEmbeddedDocuments("Token", datas) : [];
+  if (here.length) await scene.deleteEmbeddedDocuments("Token", here.map((t) => t.id));
+  await scene.update({ [`flags.${MODULE_ID}.nest`]: new foundry.data.operators.ForcedDeletion() });
+  await goTo(scene, parent);
+  return { ok: true, from: scene.id, to: parent.id, cell: nest.cell, tokens: made.map((t) => t.id) };
+}
+
+/** The chain of scenes the party came through, top first (each scene's breadcrumb names its parent). */
+export const breadcrumb = (scene) => R.breadcrumbChain(scene?.id, (id) => { const s = game.scenes.get(id); return s && { name: s.name, nest: getNest(s) }; });
+
+/** The breadcrumb bar every user sees at the top of a FoundryRealm scene that was entered from another; « Back » for the GM. */
+function renderBreadcrumb() {
+  let bar = document.getElementById("foundryrealm-breadcrumb");
+  const scene = canvas?.scene;
+  const chain = scene && isRealmScene(scene) && getNest(scene) ? breadcrumb(scene) : [];
+  if (chain.length < 2) { bar?.remove(); return; }
+  if (!bar) { bar = document.createElement("nav"); bar.id = "foundryrealm-breadcrumb"; document.body.append(bar); }
+  bar.innerHTML = chain.map((c, i) => `<span class="fr-crumb ${i === chain.length - 1 ? "here" : ""}">${esc(c.name)}</span>`).join(`<i class="fa-solid fa-chevron-right"></i>`)
+    + (game.user.isGM ? `<button type="button" data-fr="back"><i class="fa-solid fa-arrow-left"></i> ${L("Nest.Back")}</button>` : "");
+  bar.querySelector("[data-fr=back]")?.addEventListener("click", () => backScene(scene).catch((e) => ui.notifications.warn(e.message)));
+}
+
+/* ------------------------------------------------ characters in voxels (D-35) ------------------------------------------------ */
+
+/** « Show characters in voxel » off: 3D Canvas draws no token on that scene (the 2D map keeps them). 3D Canvas sets each
+ *  token's visibility every frame (levels-3d-preview 10.6.10 Token3D#updateVisibility, read 2026-12-23), so the rule
+ *  sits after it, on its prototype. */
+function hideTokensIn3D(L) {
+  const Token3D = L?.CONFIG?.entityClass?.Token3D;
+  if (!Token3D || Token3D.prototype.__foundryrealmHide) return;
+  const prev = Token3D.prototype.updateVisibility;
+  Token3D.prototype.updateVisibility = function (...a) {
+    const r = prev.apply(this, a);
+    if (this.mesh && !R.showTokens3D(getRealm(canvas?.scene))) {
+      this.mesh.visible = false;
+      if (this.nameplate) this.nameplate.visible = false;
+      if (this.bars) this.bars.visible = false;
+      if (this.border) this.border.visible = false;
+    }
+    return r;
+  };
+  Token3D.prototype.__foundryrealmHide = true;
+}
+
+/* ------------------------------------------------ New tile (D-40.4) ------------------------------------------------ */
+
+let verifier = null;
+/** The phase 5b verifier, bundled for the browser (verify-bundle.js from voxel/building/verify.mjs). */
+export async function loadVerifier() { return (verifier ??= await import("./verify-bundle.js")); }
+
+/** Is the local watcher (voxel/foundry/watch.mjs, « Describe » with claude -p) connected to this world? */
+export const watcherOnline = () => game.users.some((u) => u.active && u.getFlag?.(MODULE_ID, "watcher"));
+
+/**
+ * A pasted building file → a GM tile in this world's library: the verifier's every gate (as the library's own files
+ * passed them), then the file is built alone in a ring of grass by the module's generator and the edge gate must read
+ * 0 mismatched, then its building file and top picture go to the world's data (foundryrealm-realm/gm-tiles/<id>/),
+ * its record to the world setting « gmTiles » with madeBy « gm ». Nothing goes into the module. GM only.
+ * Returns { ok, tile?, verdict?, stage?, edges? }.
+ */
+export async function newTileFromFile(text, { movement = "blocked", name = null, description = null, via = "paste" } = {}) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  const V = await loadVerifier();
+  const v = V.verifyText(text);
+  if (!v.ok) return { ok: false, stage: v.stage, verdict: V.formatResult(v) };
+  const doc = { ...v.doc, ...(name ? { name } : {}), ...(description ? { description } : {}) };
+  const { lib } = await loadLibrary();
+  const id = R.gmTileId(doc.name, new Set(lib.keys()));
+  const dir = `${DATA_DIR}/gm-tiles/${id}`;
+  // the tile alone, in a ring of grass, built and gated by the module's own generator
+  const probe = R.newRealm({ shape: { type: "hexagon", sides: [3, 3, 3] }, hexSize: 200 });
+  const rec0 = R.gmTileRecord(doc, { id, paths: { building: `${dir}/building.json`, top: `${dir}/top.png` }, movement, description: doc.description });
+  const lib2 = new Map(lib); lib2.set(id, rec0);
+  const placed = R.applyEdit(probe, { op: "place", key: "3,3", tile: id, entry: rec0 }, lib2).realm;
+  const b = R.buildRealm(placed, lib2, new Map([[id, doc]]));
+  if (b.gate.mismatches) return { ok: false, stage: "edges", verdict: L("NewTile.Edges", { n: b.gate.mismatches, what: b.gate.violations.slice(0, 2).map((x) => x.detail).join("; ") }) };
+  await ensureDir(dir);
+  await upload(dir, "building.json", new Blob([JSON.stringify(doc, null, 1)], { type: "application/json" }), "application/json");
+  await upload(dir, "top.png", await pngOf(b.hexes.get("3,3").raster), "image/png");
+  const rec = { ...rec0, via, at: Date.now() };
+  const errs = R.validateGmTile(rec);
+  if (errs.length) throw new Error(errs.join("; "));
+  await game.settings.set(MODULE_ID, "gmTiles", [...(game.settings.get(MODULE_ID, "gmTiles") ?? []), rec]);
+  resetLibrary();
+  panel?.refresh();
+  return { ok: true, tile: rec, edges: b.gate.edges, mismatches: 0, warnings: v.warnings ?? [] };
+}
+
+/** A GM tile out of the world's library (its files stay in the world's data). */
+export async function removeGmTile(id) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  await game.settings.set(MODULE_ID, "gmTiles", (game.settings.get(MODULE_ID, "gmTiles") ?? []).filter((t) => t.id !== id));
+  resetLibrary(); panel?.refresh();
+}
+
+/**
+ * « From a description »: a request the local watcher answers with Claude (claude -p, the « Describe » route of phase
+ * 4), on the scene's build queue as « newtile-<n> ». The watcher writes the building file it generated and checked into
+ * the request; this GM client then makes the tile from it exactly as from a pasted file. Refused with the reason when
+ * no watcher is connected (a server with no local watcher: use a pasted file).
+ */
+export async function requestNewTile(scene, { name, description, hexes = 1, shape = 0, movement = "blocked" }) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  if (!watcherOnline()) throw new Error(L("NewTile.NoWatcher"));
+  const d = String(description ?? "").trim();
+  if (!d) throw new Error(L("NewTile.NeedDescription"));
+  const id = `newtile-${Date.now().toString(36)}`;
+  await scene.update({ [`flags.${MODULE_ID}.buildQueue.${id}`]: { kind: "newtile", status: "pending", at: Date.now(), by: game.user.id, description: d, name: String(name || d.slice(0, 40)), footprint: { hexes: Number(hexes), shape: Number(shape) }, movement } });
+  return id;
+}
+const tileRequests = new Set();
+/** The watcher finished a « newtile » request: make the tile (once, on the GM who asked). */
+async function onNewTileDone(scene, id, req) {
+  const k = `${scene.id}:${id}`;
+  if (tileRequests.has(k) || req.by !== game.user.id) return;
+  tileRequests.add(k);
+  const r = await newTileFromFile(JSON.stringify(req.result.file), { movement: req.movement, via: "description" });
+  await scene.update({ [`flags.${MODULE_ID}.buildQueue.${id}`]: { ...req, status: r.ok ? "stored" : "failed", tile: r.tile?.id ?? null, error: r.ok ? null : r.verdict } });
+  lastTile.value = { ...r, request: id };
+  if (r.ok) ui.notifications.info(L("NewTile.Stored", { name: r.tile.name })); else ui.notifications.error(r.verdict);
+}
+export const lastTile = { value: null };
+export const lastImport = { value: null };
+
+async function newTileDialog(scene) {
+  const { DialogV2 } = foundry.applications.api;
+  const online = watcherOnline();
+  const mv = ["blocked", "open", "difficult"].map((m) => `<option value="${m}">${L(`Movement.${m}`)}</option>`).join("");
+  const r = await DialogV2.wait({
+    window: { title: L("NewTile.Title") },
+    content: `<div class="foundryrealm-newtile"><div class="form-group"><label>${L("NewTile.Name")}</label><input name="name" type="text"></div>
+      <div class="form-group"><label>${L("NewTile.Footprint")}</label><select name="fp"><option value="1:0">1</option><option value="2:0">2 W–E</option><option value="3:2">3 W–E</option><option value="3:0">3 ▽</option></select></div>
+      <div class="form-group"><label>${L("Panel.Movement")}</label><select name="movement">${mv}</select></div>
+      <div class="form-group stacked"><label>${L("NewTile.Description")}</label><textarea name="description" rows="3"></textarea></div>
+      <p class="hint fr-watcher">${online ? L("NewTile.WatcherOn") : L("NewTile.NoWatcher")}</p>
+      <div class="form-group stacked"><label>${L("NewTile.File")}</label><textarea name="file" rows="6" placeholder="{ &quot;format&quot;: &quot;foundryrealm.building&quot;, … }"></textarea></div></div>`,
+    buttons: [
+      { action: "describe", label: L("NewTile.FromDescription"), icon: "fa-solid fa-wand-magic-sparkles", disabled: !online, callback: (_e, b) => ({ act: "describe", ...Object.fromEntries(new FormData(b.form)) }) },
+      { action: "paste", label: L("NewTile.FromFile"), icon: "fa-solid fa-paste", default: true, callback: (_e, b) => ({ act: "paste", ...Object.fromEntries(new FormData(b.form)) }) },
+    ], rejectClose: false,
+  });
+  if (!r || typeof r !== "object") return null;
+  const [hexes, shape] = String(r.fp ?? "1:0").split(":").map(Number);
+  if (r.act === "describe") { const id = await requestNewTile(scene, { name: r.name, description: r.description, hexes, shape, movement: r.movement }); ui.notifications.info(L("NewTile.Queued")); return id; }
+  const res = await newTileFromFile(r.file, { movement: r.movement, name: r.name || null, description: r.description || null });
+  lastTile.value = res;
+  if (res.ok) ui.notifications.info(L("NewTile.Stored", { name: res.tile.name }));
+  else { ui.notifications.error(L("NewTile.Refused", { stage: res.stage })); await new DialogV2({ window: { title: L("NewTile.Verdict") }, content: `<textarea readonly rows="14" style="font-family:monospace;font-size:11px">${esc(res.verdict)}</textarea>`, buttons: [{ action: "ok", label: "OK", default: true }] }).render({ force: true }); }
+  return res;
+}
+
+/* ------------------------------------------------ import a layout scene (D-40.5) ------------------------------------------------ */
+
+/**
+ * A phase 2-5 layout scene (a village: the D-14 image grid with its establishments) → a NEW FoundryRealm scene over the
+ * same map: terrain hexes become cells of the matching library terrain, each establishment a GM tile carrying its
+ * generated building at every level (nothing regenerated). The GM tiles and their files stay in this world
+ * (foundryrealm-realm/gm-tiles/), never in the module. The layout scene itself is left as it is.
+ */
+export async function importLayoutScene(source, { name = null, activate = false } = {}) {
+  if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+  const api = game.modules.get(MODULE_ID).api;
+  const layout = api.buildLayout(source);
+  const { lib } = await loadLibrary();
+  const bg = source.firstLevel?.background?.src ?? source.background?.src ?? layout.scene?.background;
+  const imp = R.realmFromLayout(layout, lib, { src: bg, width: source.width, height: source.height, taken: new Set(lib.keys()),
+    paths: (id, l) => `${DATA_DIR}/gm-tiles/${id}/level-${l}.json` });
+  for (const t of imp.tiles) { const e = R.validateGmTile(t); if (e.length) throw new Error(`${t.id}: ${e.join("; ")}`); }
+  const dirs = new Set(imp.files.map((f) => f.path.replace(/\/[^/]+$/, "")));
+  for (const d of dirs) await ensureDir(d);
+  await pool(imp.files.map((f) => () => upload(f.path.replace(/\/[^/]+$/, ""), f.path.split("/").pop(), new Blob([JSON.stringify(f.doc)], { type: "application/json" }), "application/json")));
+  const tiles = imp.tiles.map((t) => ({ ...t, from: source.id, at: Date.now() }));
+  await game.settings.set(MODULE_ID, "gmTiles", [...(game.settings.get(MODULE_ID, "gmTiles") ?? []), ...tiles]);
+  resetLibrary();
+  const t0 = performance.now();
+  const r = await createRealmScene({ name: name ?? L("Import.LayoutName", { name: source.name }), realm: imp.realm, activate });
+  // the GM tiles' top pictures: their anchor hex as built in the scene (a tile shows in the panel like any other)
+  const tops = [];
+  for (const t of tiles.filter((x) => x.kind === "fixed")) {
+    const k = Object.entries(imp.realm.cells).find(([, c]) => c.tile === t.id)?.[0];
+    const tile = k && r.scene.tiles.find((x) => x.getFlag(MODULE_ID, "realmHex")?.key === k);
+    if (tile) tops.push({ ...t, top: tile.texture.src });
+    else tops.push(t);
+  }
+  await game.settings.set(MODULE_ID, "gmTiles", [...(game.settings.get(MODULE_ID, "gmTiles") ?? []).filter((x) => !tiles.some((t) => t.id === x.id)), ...tops]);
+  resetLibrary();
+  return { scene: r.scene, result: r.result, cells: Object.keys(imp.realm.cells).length, tiles: tiles.length, buildings: tiles.filter((t) => t.kind === "fixed").length, files: imp.files.length, skipped: imp.skipped, ms: Math.round(performance.now() - t0) };
 }
 
 /* ------------------------------------------------ the panel ------------------------------------------------ */
@@ -396,6 +739,13 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
     const attrs = c.attrs ?? {};
     const mv = ["open", "difficult", "blocked", "swim", "climb"].map((m) => `<option value="${m}" ${rules.movement === m ? "selected" : ""}>${L(`Movement.${m}`)}${e.movement === m ? " *" : ""}</option>`).join("");
     const own = Object.entries(e.attributes ?? {}).map(([k, v]) => `<li>${esc(k)}: ${esc(typeof v === "object" ? JSON.stringify(v) : v)}</li>`).join("");
+    const levels = R.tileLevels(e);
+    const lvl = levels.length ? `<div class="form-group"><label>${L("Panel.Level")}</label><select data-attr="level">${levels.map((n) => `<option value="${n}" ${R.cellLevel(e, c) === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>` : "";
+    const link = R.enterLink(realm, rules.anchor);
+    const scenes = game.scenes.filter((x) => isRealmScene(x) && x.id !== this.scene?.id);
+    const enter = `<div class="form-group"><label>${L("Panel.Enter")}</label><select data-enter="scene"><option value="">${L("Panel.EnterNone")}</option>${scenes.map((x) => `<option value="${x.id}" ${link?.scene === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
+      ${link ? `<p class="hint">${L("Panel.EnterHint", { n: canvas.tokens?.controlled?.length ?? 0 })}</p><div class="fr-buttons"><button type="button" data-do="enter"><i class="fa-solid fa-door-open"></i> ${L("Nest.Enter")}</button></div>` : ""}`;
+    const fixed = e.kind === "fixed";
     return `<div class="fr-card ${e.madeBy === "gm" ? "fr-gm" : ""}">
       ${e.top ? `<img src="${esc(e.madeBy === "gm" ? e.top : modPath(e.top))}" alt="">` : ""}
       <h3>${esc(e.name)}</h3><p>${esc(e.description)}</p>
@@ -405,19 +755,22 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
       <div class="form-group"><label>${L("Panel.Elevation")}</label><input type="number" data-attr="elevation" step="1" value="${esc(attrs.elevation ?? e.elevation ?? 0)}"></div>
       <div class="form-group"><label>${L("Panel.Note")}</label><input type="text" data-attr="note" value="${esc(attrs.note ?? "")}"></div>
       <div class="form-group"><label>${L("Panel.Behaviour")}</label><input type="text" disabled value="${esc(e.behaviour?.type ?? "none")}"><p class="hint">${L("Panel.BehaviourLater")}</p></div>
-      <div class="fr-buttons"><button type="button" data-do="rotate"><i class="fa-solid fa-rotate-right"></i> ${L("Panel.Rotate")}</button>
+      ${lvl}${enter}
+      <div class="fr-buttons"><button type="button" data-do="rotate" ${fixed ? "" : `disabled title="${esc(L("Autotiled"))}"`}><i class="fa-solid fa-rotate-right"></i> ${L("Panel.Rotate")}</button>
       <button type="button" data-do="remove"><i class="fa-solid fa-eraser"></i> ${L("Panel.Remove")}</button></div></div>`;
   }
 
-  _library({ lib, index }) {
+  _library({ lib, index }, realm) {
+    if (!this.filter.touched) this.filter.scale = R.libraryScale(realm?.scale);
     const cats = index.categories.filter((c) => c.scale === this.filter.scale);
     const scales = ["local", "realm"].map((s) => `<a class="fr-scale ${this.filter.scale === s ? "active" : ""}" data-scale="${s}">${L(`Scale.${s}`)}</a>`).join("");
-    const catTabs = [`<a class="fr-cat ${!this.filter.category ? "active" : ""}" data-cat="">${L("Panel.All")}</a>`, ...cats.map((c) => `<a class="fr-cat ${this.filter.category === c.id ? "active" : ""}" data-cat="${esc(c.id)}">${esc(c.name)}</a>`)].join("");
-    const cards = [...lib.values()].filter((t) => t.scale === this.filter.scale && (!this.filter.category || t.category === this.filter.category)).map((t) =>
+    const gmCat = [...lib.values()].some((t) => t.madeBy === "gm" && t.scale === this.filter.scale) ? [{ id: "gm", name: L("Panel.GmTiles") }] : [];
+    const catTabs = [`<a class="fr-cat ${!this.filter.category ? "active" : ""}" data-cat="">${L("Panel.All")}</a>`, ...[...gmCat, ...cats].map((c) => `<a class="fr-cat ${c.id === "gm" ? "fr-gm" : ""} ${this.filter.category === c.id ? "active" : ""}" data-cat="${esc(c.id)}">${esc(c.name)}</a>`)].join("");
+    const cards = [...lib.values()].filter((t) => t.scale === this.filter.scale && (!this.filter.category || (this.filter.category === "gm" ? t.madeBy === "gm" : t.category === this.filter.category))).map((t) =>
       `<figure class="fr-libcard ${t.madeBy === "gm" ? "fr-gm" : ""} ${this.armed === t.id ? "armed" : ""}" draggable="true" data-tile="${esc(t.id)}" data-search="${esc(`${t.name} ${t.description} ${t.category}`.toLowerCase())}" title="${esc(t.description)}">
         ${t.top ? `<img src="${esc(t.madeBy === "gm" ? t.top : modPath(t.top))}" alt="" loading="lazy" draggable="false">` : `<div class="fr-noimg"></div>`}
         <figcaption>${esc(t.name)}</figcaption></figure>`).join("");
-    return `<div class="fr-scales">${scales}</div><div class="fr-cats">${catTabs}</div>
+    return `<div class="fr-scales">${scales}</div><div class="fr-buttons"><button type="button" data-do="newtile"><i class="fa-solid fa-plus"></i> ${L("NewTile.Button")}</button></div><div class="fr-cats">${catTabs}</div>
       <input type="search" class="fr-search" placeholder="${L("Panel.Search")}" value="${esc(this.filter.search)}">
       <div class="fr-cards">${cards}</div>`;
   }
@@ -427,16 +780,22 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
     const shape = realm.shape.type === "hexagon" ? `${L("Create.Hexagon")}: A ${esc(realm.shape.sides?.[0])}, B ${esc(realm.shape.sides?.[1])}, C ${esc(realm.shape.sides?.[2])}` : `${L("Create.Image")}: ${esc(realm.shape.src)}`;
     return `<dl class="fr-grid"><dt>${L("Create.Shape")}</dt><dd>${shape}</dd>
       <dt>${L("Create.HexSize")}</dt><dd>${esc(realm.hexSize)} px = ${esc(realm.distance)} ${esc(realm.units)}</dd>
-      <dt>${L("Create.Scale")}</dt><dd>${L(`Scale.${realm.scale}`)}</dd><dt>${L("Panel.Cells")}</dt><dd>${n}</dd>
-      <dt>${L("Panel.Undo")}</dt><dd>${undoDepth(this.scene)}</dd></dl>
+      <dt>${L("Panel.Cells")}</dt><dd>${n}</dd>
+      <dt>${L("Panel.Undo")}</dt><dd>${undoDepth(this.scene)}</dd><dt>${L("Panel.Entry")}</dt><dd>${esc(R.entryCell(realm))}${realm.entry ? "" : ` (${L("Panel.EntryAuto")})`}</dd></dl>
+      <div class="form-group"><label>${L("Create.Scale")}</label><select data-realm="scale">${Object.keys(R.SCALES).map((x) => `<option value="${x}" ${realm.scale === x ? "selected" : ""}>${L(`Scale.${x}`)}</option>`).join("")}</select></div>
+      <div class="form-group"><label>${L("Panel.TokenSize")}</label><input type="number" data-realm="tokenSize" min="0.1" max="4" step="0.05" value="${realm.tokenSize ?? ""}" placeholder="${+R.defaultTokenSize(realm).toFixed(3)}"><p class="hint">${L("Panel.TokenSizeHint", { size: +R.tokenSize(realm).toFixed(3) })}</p></div>
+      <div class="form-group"><label>${L("Panel.Show3D")}</label><input type="checkbox" data-realm="showTokens3D" ${R.showTokens3D(realm) ? "checked" : ""}></div>
+      ${getNest(this.scene) ? `<p class="fr-crumbs">${breadcrumb(this.scene).map((c) => esc(c.name)).join(" › ")}</p>` : ""}
       <div class="fr-buttons"><button type="button" data-do="export"><i class="fa-solid fa-file-export"></i> ${L("Panel.Export")}</button>
-      <button type="button" data-do="rebuild"><i class="fa-solid fa-cubes"></i> ${L("Panel.Rebuild")}</button></div>`;
+      <button type="button" data-do="rebuild"><i class="fa-solid fa-cubes"></i> ${L("Panel.Rebuild")}</button>
+      ${this.selected ? `<button type="button" data-do="entry"><i class="fa-solid fa-location-dot"></i> ${L("Panel.SetEntry")}</button>` : ""}
+      ${getNest(this.scene) ? `<button type="button" data-do="back"><i class="fa-solid fa-arrow-left"></i> ${L("Nest.Back")}</button>` : ""}</div>`;
   }
 
   _onRender() {
     const el = this.element;
     el.querySelectorAll(".fr-tab").forEach((a) => a.addEventListener("click", () => { this.tab = a.dataset.tab; this.render(); }));
-    el.querySelectorAll(".fr-scale").forEach((a) => a.addEventListener("click", () => { this.filter.scale = a.dataset.scale; this.filter.category = ""; this.render(); }));
+    el.querySelectorAll(".fr-scale").forEach((a) => a.addEventListener("click", () => { this.filter.scale = a.dataset.scale; this.filter.touched = true; this.filter.category = ""; this.render(); }));
     el.querySelectorAll(".fr-cat").forEach((a) => a.addEventListener("click", () => { this.filter.category = a.dataset.cat; this.render(); }));
     const search = el.querySelector(".fr-search");
     const applySearch = () => { const q = this.filter.search.trim().toLowerCase(); el.querySelectorAll(".fr-libcard").forEach((c) => (c.hidden = !!q && !c.dataset.search.includes(q))); };
@@ -447,8 +806,15 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
       c.addEventListener("click", () => { this.armed = this.armed === c.dataset.tile ? null : c.dataset.tile; this.render(); });
     });
     el.querySelectorAll("[data-attr]").forEach((i) => i.addEventListener("change", () => {
-      const v = i.dataset.attr === "elevation" ? (i.value === "" ? "" : Math.round(Number(i.value))) : i.value;
+      const v = ["elevation", "level"].includes(i.dataset.attr) ? (i.value === "" ? "" : Math.round(Number(i.value))) : i.value;
       editRealm(this.scene, { op: "attrs", key: this.selected, attrs: { [i.dataset.attr]: v } });
+    }));
+    el.querySelectorAll("[data-enter=scene]").forEach((i) => i.addEventListener("change", () =>
+      editRealm(this.scene, { op: "attrs", key: this.selected, attrs: { enter: i.value ? { scene: i.value } : "" } })));
+    el.querySelectorAll("[data-realm]").forEach((i) => i.addEventListener("change", () => {
+      const f = i.dataset.realm;
+      const v = f === "showTokens3D" ? (i.checked ? null : false) : f === "tokenSize" ? (i.value === "" ? null : Number(i.value)) : i.value;
+      setRealmFields(this.scene, { [f]: v });
     }));
     el.querySelectorAll("[data-do]").forEach((b) => b.addEventListener("click", () => this._do(b.dataset.do)));
   }
@@ -459,6 +825,11 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
     if (what === "remove" && this.selected) return editRealm(s, { op: "remove", key: this.selected });
     if (what === "export") return exportRealmScene(s);
     if (what === "rebuild") return rebuildRealm(s);
+    const warn = (p) => Promise.resolve(p).catch((e) => ui.notifications.warn(e.message));
+    if (what === "enter" && this.selected) return warn(enterScene(s, this.selected));
+    if (what === "back") return warn(backScene(s));
+    if (what === "entry" && this.selected) return warn(setRealmFields(s, { entry: R.anchorOf(getRealm(s), this.selected) }));
+    if (what === "newtile") return warn(newTileDialog(s));
   }
 
   /** A cell clicked on the canvas: place the armed tile there, else select it. */
@@ -579,9 +950,26 @@ export function registerRealm() {
   Hooks.on("canvasReady", (cv) => {
     const view = cv.app?.canvas ?? cv.app?.view;
     if (view && !view.__foundryrealmRealm) { view.addEventListener("pointerdown", onCanvasPointer); view.__foundryrealmRealm = true; }
+    renderBreadcrumb();
+    hideTokensIn3D(game.Levels3DPreview);
     if (!game.user.isGM) return;
     if (cv.scene && isRealmScene(cv.scene)) openPanel().catch((e) => console.warn(`${MODULE_ID} | panel`, e));
     else closePanel();
+  });
+  // characters in voxels (D-35): the rule goes on 3D Canvas's token class as soon as it exists
+  Hooks.once("3DCanvasReady", (L) => hideTokensIn3D(L));
+  // the breadcrumb follows its flag; a « newtile » the watcher finished becomes a GM tile on the GM who asked
+  Hooks.on("updateScene", (scene, change) => {
+    const f = change?.flags?.[MODULE_ID];
+    if (!f) return;
+    if (scene.id === canvas?.scene?.id && ("nest" in f || "-=nest" in f || "realm" in f || Object.keys(f).length)) renderBreadcrumb();
+    if (!game.user.isGM || !f.buildQueue) return;
+    for (const id of Object.keys(f.buildQueue)) {
+      const req = scene.getFlag(MODULE_ID, "buildQueue")?.[id];
+      if (req?.kind === "newtile" && req.status === "done" && req.result?.file) onNewTileDone(scene, id, req).catch((e) => ui.notifications.error(e.message));
+      // a watcher failure (this client's own refusals were already shown by onNewTileDone, which sets req.tile)
+      if (req?.kind === "newtile" && req.status === "failed" && req.by === game.user.id && req.tile === undefined) ui.notifications.error(req.error ?? "New tile failed");
+    }
   });
 
   // the panel stays docked left of the sidebar when the sidebar opens or closes, and goes with its scene
