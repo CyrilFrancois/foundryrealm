@@ -192,11 +192,12 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
     if (e) wish.push({ c, e, k, at });
   });
   const cover = (w) => w.e.offsets.map(([dq, dr]) => step(w.k, { q: dq, r: dr }));
+  const offered = new Set(); // the cells earlier fixes of this list already suggest: every fix can be followed at once
   for (const w of wish) {
     const { c, e, k, at } = w;
     const fp = cover(w);
     const size = fp.length > 1 ? ` (it covers ${fp.length} cells, from [column, row] to the east)` : "";
-    const move = () => { const n = nearestFree(g, k, e.offsets, new Set([...used.keys(), ...busy, ...wish.filter((x) => x !== w).flatMap(cover)])); return n ? `move it to ${show(g.name.get(n))}, which is free` : "remove it: the map has no free place for it"; };
+    const move = () => { const n = nearestFree(g, k, e.offsets, new Set([...used.keys(), ...busy, ...offered, ...wish.filter((x) => x !== w).flatMap(cover)])); if (n) for (const [dq, dr] of e.offsets) offered.add(step(n, { q: dq, r: dr })); return n ? `move it to ${show(g.name.get(n))}, which is free` : "remove it: the map has no free place for it"; };
     const out1 = fp.find((x) => !g.name.has(x));
     if (out1) { bad("cells", `${at}/at`, `« ${e.id} » at ${show(c.at)} does not fit in the grid${size}`, move()); continue; }
     const taken1 = fp.find((x) => used.has(x));
