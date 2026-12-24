@@ -92,6 +92,31 @@ function sidesOf(g, walls) {
     return on.length ? { cells: new Set(on.flatMap((r) => [...r.cells])), closed: true, name: on[0].name } : region.get(fp[0]) ?? null;
   };
 }
+/**
+ * The ring of cells round a region (D-46.4), in walking order: each cell touches the next and the last touches the first.
+ * inside: Set "q,r" (grown here by a cell the ring would only stick out for); may(k): the ring can pass there; take(k): the
+ * region can have that cell. null when the ring leaves the grid, passes where it may not, or crosses itself (a hole, a pinch).
+ */
+function ringRound(g, inside, may, take) {
+  for (;;) {
+    let at = [...inside].reduce((a, b) => (Number(b.split(",")[1]) < Number(a.split(",")[1]) ? b : a)), d = 2; // its top row: DIRS[2] leaves it
+    const start = `${at}/${d}`, ring = [];
+    do {
+      const o = step(at, DIRS[d]);
+      if (!g.name.has(o) || !may(o)) return null;
+      if (ring.at(-1) !== o) ring.push(o);
+      const n = step(at, DIRS[(d + 1) % 6]);
+      if (inside.has(n)) { at = n; d = (d + 5) % 6; } else d = (d + 1) % 6;
+    } while (`${at}/${d}` !== start);
+    if (ring.length > 1 && ring[0] === ring.at(-1)) ring.pop();
+    const all = new Set([...inside].flatMap((k) => DIRS.map((x) => step(k, x))).filter((k) => !inside.has(k)));
+    if (new Set(ring).size !== ring.length || all.size !== ring.length) return null;
+    const corner = ring.find((_, i) => touch(ring.at(i - 1), ring[(i + 1) % ring.length]));
+    if (!corner) return ring;
+    if (!take(corner)) return null;
+    inside.add(corner);
+  }
+}
 /** The cell of the grid nearest to a [column, row] outside it. */
 function clampCell(g, [c, r]) {
   const w = g.rows.reduce((a, b) => (Math.abs(b.row - r) < Math.abs(a.row - r) ? b : a));
@@ -216,6 +241,7 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
   const planned = new Map([...keep].map(([k, id]) => [k, { id, why: "of the first answer runs" }])); // where a path will run once the fixes are followed
   // the walls as they will stand once the path fixes are followed (D-45.1); a wrong id that means a wall is one already
   const walls = new Map(), wallOf = (id) => { const e = lib.get(id) ?? lib.get(familyOf(id, ids).ids[0]); return pathGroups(e).includes("wall") ? e : null; };
+  const gapsOf = new Map(), gates = new Set(); // path index → the cells its own fixes add; the openings of the walls
   const kept = new Map(); // path index → how many of its cells it can keep where another path bars its way
   (doc.paths ?? []).forEach((p, i) => {
     const barred = []; // the cells it cannot share: { j, by }
@@ -233,6 +259,7 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
         // a wall that went far around a building would leave the building on the other side: then the building moves
         if (wallOf(p.tile)) { const straight = between(g, prev, k); if (gap.length > straight.length + 2) gap = straight; gap.forEach((x) => walls.set(x, wallOf(p.tile).name)); }
         const way = gap.map((x) => show(g.name.get(x)));
+        gapsOf.set(i, [...(gapsOf.get(i) ?? []), ...gap]);
         gap.forEach((x) => { added.add(x); if (line) planned.set(x, { id: e.id, why: `of ${at} has to run` }); });
         bad("paths", `${at}/cells/${j}`, `${show(g.name.get(prev))} and ${show(cr)} do not touch`, `add ${way.join(", ")} between them`);
       }
@@ -259,7 +286,7 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
   });
 
   // what the walls enclose stays inside (D-45.1)
-  const ends = [];
+  const ends = [], opens = []; // opens: the two ends of one wall with two cells between them
   for (const [k, id] of keep) if (wallOf(id)) walls.set(k, wallOf(id).name);
   for (const p of doc.paths ?? []) {
     const e = wallOf(p.tile);
@@ -268,12 +295,25 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
     ks.forEach((k) => walls.set(k, e.name));
     if (ks[0] === ks.at(-1) || touch(ks[0], ks.at(-1))) continue;
     ends.push(ks[0], ks.at(-1));
-    const gate = ks.length > 2 ? between(g, ks[0], ks.at(-1)) : []; // its own gate, up to two cells wide
-    if (gate.length === 2) gate.forEach((x) => walls.has(x) || walls.set(x, e.name));
+    if (ks.length > 2 && between(g, ks[0], ks.at(-1)).length === 2) opens.push([ks[0], ks.at(-1)]); // its own gate, up to two cells wide
   }
   for (const c of doc.cells ?? []) { const k = g.at.get(c.at.join(",")); if (k && c.tile && wallOf(c.tile)) walls.set(k, walls.get(k) ?? wallOf(c.tile).name); }
   // an opening of one cell between two ends of walls is a gate too, not a way out
-  for (const a of ends) for (const b of ends) if (a !== b && !touch(a, b)) for (const d of DIRS) { const n = step(a, d); if (g.name.has(n) && !walls.has(n) && touch(n, b)) walls.set(n, walls.get(a)); }
+  const beside = (k) => DIRS.map((d) => step(k, d)).filter((n) => g.name.has(n) && !walls.has(n));
+  /** Two ends can be joined by several cells (in a narrow yard one of them is inside): the way that closes round most of what
+   *  stands there, then the smallest inside. One that closes nothing by itself (a second gate elsewhere): all of them. */
+  const shut = (a, b, ways) => {
+    let best = null;
+    if (ways.length > 1) for (const way of ways) {
+      const out = new Set([...g.name.keys()].filter((k) => !walls.has(k) && !way.includes(k) && DIRS.some((d) => !g.name.has(step(k, d)))));
+      for (const k of out) for (const n of beside(k)) if (!way.includes(n)) out.add(n);
+      const inside = [...g.name.keys()].filter((k) => !walls.has(k) && !way.includes(k) && !out.has(k)), held = inside.filter((k) => stands.has(k)).length;
+      if (inside.length && (!best || held > best.held || (held === best.held && inside.length < best.size))) best = { way, held, size: inside.length };
+    }
+    for (const x of best ? best.way : ways.flat()) { walls.set(x, walls.get(a) ?? walls.get(b)); gates.add(x); }
+  };
+  for (const [a, b] of opens) shut(a, b, beside(a).flatMap((x) => beside(b).filter((y) => x !== y && touch(x, y)).map((y) => [x, y])));
+  ends.forEach((a, i) => ends.slice(i + 1).forEach((b) => { if (a !== b && !touch(a, b)) shut(a, b, beside(a).filter((n) => touch(n, b)).map((n) => [n])); }));
   const home = sidesOf(g, walls);
 
   // then the cells that differ
@@ -335,6 +375,83 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
     }
     return null;
   };
+  // a full enclosure (D-46.4): the ring that would close round one more place is computed and written out, one ring per
+  // enclosure however many entries need a place in it
+  const rooms = new Map();
+  /** The opening of an enclosure: { inside, open }. `gates` may hold several cells for one gate (in a narrow yard a cell of the
+   *  inside touches both ends of the fence too), so it is computed: the fewest cells, at most two, beside the ends of the
+   *  walls, free of any entry, that close it round all that stands in it; then the smallest inside. null when there is none. */
+  const openingOf = (side) => {
+    const solid = new Map([...walls].filter(([k]) => !gates.has(k))), stood = new Set(wish.flatMap(cover));
+    const mine = wish.map(cover).filter((fp) => !fp.some((x) => solid.has(x)) && fp.every((x) => g.name.has(x)) && ((h) => h?.closed && [...h.cells].some((x) => side.cells.has(x)))(home(fp))).flat();
+    const can = [...new Set(ends.flatMap((k) => DIRS.map((d) => step(k, d))))].filter((k) => g.name.has(k) && !solid.has(k) && !stood.has(k));
+    for (const list of [[[]], can.map((x) => [x]), can.flatMap((x, i) => can.slice(i + 1).filter((y) => touch(x, y)).map((y) => [x, y]))]) {
+      let best = null;
+      for (const open of list) {
+        const inside = new Set([...side.cells].filter((k) => !open.includes(k)));
+        let shut = inside.size > 0;
+        for (const x of inside) { for (const d of DIRS) { const n = step(x, d); if (!g.name.has(n)) shut = false; else if (!solid.has(n) && !open.includes(n)) inside.add(n); } if (!shut || (best && inside.size >= best.inside.size)) { shut = false; break; } }
+        if (shut && mine.every((x) => inside.has(x))) best = { inside, open: new Set(open) };
+      }
+      if (best) return best;
+    }
+    return null;
+  };
+  /** The paths that make the ring of an enclosure, or null when it is not made of whole paths only (a wall of single cells, a
+   *  wall between two yards, a long wall that goes on elsewhere, one that another path bars). */
+  const roomOf = (side) => {
+    const way = openingOf(side);
+    if (!way) return null;
+    const near = new Set([...way.inside].flatMap((k) => DIRS.map((d) => step(k, d))).filter((k) => !way.inside.has(k) && (walls.has(k) || way.open.has(k))));
+    const inGrid = (p) => p.cells.map((c) => g.at.get(c.join(","))).filter(Boolean);
+    const mine = (doc.paths ?? []).map((p, i) => ({ p, i, cells: new Set([...inGrid(p), ...(gapsOf.get(i) ?? [])]) })).filter((x) => wallOf(x.p.tile) && [...x.cells].some((k) => near.has(k)));
+    const own = new Set(mine.flatMap((x) => [...x.cells])), open = way.open;
+    if (!mine.length || [...near].some((k) => !own.has(k) && !open.has(k)) || [...own].filter((k) => !near.has(k)).length > 2) return null;
+    if (mine.some((x) => kept.has(x.i) || lib.get(x.p.tile) !== wallOf(x.p.tile) || x.p.tile !== mine[0].p.tile)) return null;
+    if ([...own].some((k) => DIRS.some((d) => { const n = step(k, d), r = g.name.has(n) && !walls.has(n) ? home([n]) : null; return r?.closed && !way.inside.has(n); }))) return null;
+    return { inside: way.inside, own, open, given: new Set(), ring: null, tile: mine[0].p.tile, paths: mine.map((x) => x.i), first: null };
+  };
+  /** The nearest place for an entry in the enclosure once its ring is wider: { at, text } (text: a mark `settle` turns into the
+   *  final ring), or null when no ring fits (the grid's border, a path or a building in the way). */
+  const widen = (k, e, side, w = null, told = null) => {
+    const found = roomOf(side), id = found?.paths.join(); // one ring per fence, whatever part of its inside asks
+    if (!found) return null;
+    if (!rooms.has(id)) rooms.set(id, found);
+    const room = rooms.get(id);
+    if (![...found.inside].every((x) => room.inside.has(x))) return null;
+    const no = others(w), stood = new Set([...wish.filter((x) => x !== w).flatMap(cover), ...held, ...keep.keys()]);
+    const elsewhere = new Set((doc.paths ?? []).flatMap((p, i) => (room.paths.includes(i) ? [] : p.cells.map((c) => g.at.get(c.join(","))))));
+    const mine = (x) => room.own.has(x) || !!room.ring?.includes(x);
+    const free = (x) => g.name.has(x) && !room.open.has(x) && !room.given.has(x) && (mine(x) ? !stood.has(x) && !elsewhere.has(x) : !no.has(x));
+    const crosses = (x) => { const r = road.get(x); return !!r && !stood.has(x) && r.groups.size === 1 && !!crossing(r.base, lib.get(room.tile), lib); };
+    const may = (x) => !room.given.has(x) && (room.open.has(x) || mine(x) || free(x) || crosses(x));
+    let best = null;
+    const seen = new Set([k]), todo = [k];
+    for (const x of todo) {
+      for (const d of DIRS) { const n = step(x, d); if (g.name.has(n) && !seen.has(n)) { seen.add(n); todo.push(n); } }
+      const fp = e.offsets.map(([dq, dr]) => step(x, { q: dq, r: dr }));
+      if (!fp.every(free) || !fp.some((y) => room.inside.has(y) || DIRS.some((d) => room.inside.has(step(y, d))))) continue;
+      const inside = new Set([...room.inside, ...fp]), ring = ringRound(g, inside, may, free);
+      if (ring && [...room.open].every((y) => ring.includes(y)) && (!best || inside.size < best.inside.size)) best = { at: x, fp, inside, ring };
+    }
+    if (!best) return null;
+    Object.assign(room, { inside: best.inside, ring: best.ring }); room.first ??= told;
+    best.fp.forEach((x) => { room.given.add(x); offered.add(x); }); best.ring.forEach((x) => offered.add(x));
+    return { at: best.at, text: `\u0001${id}\u0001` };
+  };
+  /** The ring as the file writes it: from one side of its opening to the other, or closed on its first cell. */
+  const written = (room) => {
+    const { ring, open, paths } = room, n = ring.length;
+    const from = ring.findIndex((x, i) => open.has(ring.at(i - 1)) && !open.has(x)), turned = from < 0 ? [...ring, ring[0]] : [...ring.slice(from), ...ring.slice(0, from)];
+    const cells = turned.filter((x) => !open.has(x)).map((x) => g.name.get(x).split(",").map(Number));
+    return `write /paths/${paths[0]} as ${JSON.stringify({ tile: room.tile, cells })}${paths.length > 1 ? ` and take ${paths.slice(1).map((i) => `/paths/${i}`).join(", ")} out of « paths »` : ""}`;
+  };
+  const showRings = (list) => {
+    const fill = (s) => s.replace(/\u0001([^\u0001]*)\u0001/g, (_, id) => written(rooms.get(id)));
+    for (const x of list) { if (!x.asked && !x.fix.includes("\u0001")) continue; x.asked ??= x.fix; Object.defineProperty(x, "asked", { enumerable: false }); x.fix = fill(x.asked); }
+    // the ring is written whole: a gap in the old one needs no fix of its own
+    for (const r of rooms.values()) if (r.ring && r.first) for (const x of issues) if (r.paths.some((i) => x.path.startsWith(`/paths/${i}/cells`))) x.fix = `follow the fix of ${r.first}, which writes this path whole`;
+  };
   for (const w of wish) {
     const { c, e, k, at } = w;
     const fp = cover(w);
@@ -344,7 +461,7 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
       if (!p && !nearestFree(g, k, e.offsets, busy)) { noPlace.add(w.i); return `leave it out: this grid has no ${e.offsets.length} cells side by side without a path for it`; }
       if (!p && canGive(w)) { give(w); return `leave this one out: the map is full, and the other « ${e.id} » cells stay`; }
       const side = w.out ? null : home(fp);
-      if (!p && side?.closed) { noRoom++; return noRoomInside(e, side); }
+      if (!p && side?.closed) { noRoom++; const room = widen(k, e, side, w, `${at}/at`); return noRoomInside(e, side, room && { ...room, at: show(g.name.get(room.at)) }); }
       if (!p) { noRoom++; return "keep it: the map is full, so leave out one entry that has no name and that the description does not ask for, and put this one there"; }
       const to = show(g.name.get(p.at));
       return p.instead.length ? `move it to ${to}, and remove only what it now covers: ${p.instead.join(", ")}` : `move it to ${to}, which is free`;
@@ -370,18 +487,19 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
 
   // a thing written as the ground: bare ground under it, and the same thing on every cell it covered
   let spread = 0; // how many cells the thing written as the ground can keep
-  let settle = () => {}; // call it again after more places were given: the thing gets the cells that are still free
+  let settle = (list = issues) => showRings(list); // call it again after more places were given: the thing gets the cells that are still free, a full enclosure its last ring
   if (thing) {
     const issue = { stage: "ids", path: "/fill", what: `« ${doc.fill} » ${lib.has(doc.fill) ? "stands on the ground, it is not a ground" : "is not a ground tile of the library"}`, fix: "" };
     issues.unshift(issue);
-    settle = () => {
+    settle = (list = issues) => {
+    showRings(list);
     const ground = groundFor(thing), free = [...g.name].filter(([k]) => !busy.has(k) && !offered.has(k) && !held.has(k) && !wish.some((w) => cover(w).includes(k)));
     spread = free.length;
     issue.fix = isScatter(thing) && !free.length ? `write "fill": "${ground}"; the ${thing.name} keeps the cells it has in « cells »` : isScatter(thing) ? `write "fill": "${ground}", and keep the ${thing.name}: add one entry {"at": [column, row], "tile": "${thing.id}"} to « cells » for each of these ${free.length} cells: ${free.map(([, cr]) => show(cr)).join(", ")}`
       : `write "fill": "${ground}", and list « ${thing.id} » in « cells », one entry for each one the description asks for`;
     };
-    settle();
   }
+  settle();
 
   // links, by the name of a cell of this file
   (doc.links ?? []).forEach((l, i) => {
@@ -403,13 +521,15 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
 
   const cells = new Map();
   for (const k of g.name.keys()) cells.set(k, out.get(k) ?? { tile: road.get(k)?.entry.id ?? doc.fill, rot: 0, attrs: {} });
-  return { grid: g, cells, tiles, files, issues, noRoom, noPlace, kept, spread, settle, place, home, coverOf: (c) => { const k = g.at.get(c.at.join(",")); return k ? (lib.get(c.tile)?.offsets ?? SHAPE_OFFSETS[c.building?.footprint?.hexes]?.[c.building.footprint.shape ?? 0] ?? [[0, 0]]).map(([dq, dr]) => step(k, { q: dq, r: dr })) : null; }, isRoom: () => { const o = others(null); return [...g.name.keys()].some((k) => !o.has(k)); }, isFree: (k) => !others(null).has(k) };
+  return { grid: g, cells, tiles, files, issues, noRoom, noPlace, kept, spread, settle, place, widen, home, coverOf: (c) => { const k = g.at.get(c.at.join(",")); return k ? (lib.get(c.tile)?.offsets ?? SHAPE_OFFSETS[c.building?.footprint?.hexes]?.[c.building.footprint.shape ?? 0] ?? [[0, 0]]).map(([dq, dr]) => step(k, { q: dq, r: dr })) : null; }, isRoom: () => { const o = others(null); return [...g.name.keys()].some((k) => !o.has(k)); }, isFree: (k) => !others(null).has(k) };
 }
 const norm = (s) => String(s).trim().toLowerCase();
-/** The fix of an entry whose enclosure is full (D-45.1): said plainly, never a cell outside. */
-export function noRoomInside(e, side) {
-  const n = e.offsets.length;
-  return `no ${n > 1 ? `${n} free cells side by side` : "free cell"} inside the ${side.name}: enlarge the ${side.name} so that it closes around ${n > 1 ? `${n} more cells` : "one more cell"} for it, or remove from inside it something that has no name and that the description does not ask for; keep it inside`;
+/** The fix of an entry whose enclosure is full (D-45.1): said plainly, never a cell outside. room (D-46.4, layOut's widen):
+ *  the wider ring, written out, and the cell it frees for the entry (at: null for one the fix adds itself). */
+export function noRoomInside(e, side, room = null) {
+  const n = e.offsets.length, full = `no ${n > 1 ? `${n} free cells side by side` : "free cell"} inside the ${side.name}: enlarge the ${side.name}`;
+  if (room) return `${full}: ${room.text}${room.at ? `, then move it to ${room.at}, which is inside the wider ${side.name}` : ""}`;
+  return `${full} so that it closes around ${n > 1 ? `${n} more cells` : "one more cell"} for it, or remove from inside it something that has no name and that the description does not ask for; keep it inside`;
 }
 /** What may replace a path's own tile: a ground tile of the same groups (a bridge, a plaza), or a defence in a wall (never
  *  where a road goes through it: a blocked cell there would close the place). */

@@ -23,6 +23,7 @@
 
 import * as R from "./realm-core.js";
 import { tileBox } from "./voxel.js";
+import { voxelPointAt } from "./card.js";
 import { key as hexKey, hexOfPoint, makeGrid, cubeToPoint } from "./voxel-core/gen/hex.mjs";
 
 const MODULE_ID = "foundryrealm";
@@ -532,9 +533,8 @@ export async function enterScene(scene, k, { tokens = null } = {}) {
   const offs = R.partyOffsets(docs.length, size, tr.hexSize);
   // one breadcrumb per scene: a second group entering from the same parent joins it; from another parent is refused
   // (its way back would overwrite the first group's)
-  const prev = getNest(target);
-  if (prev && !R.validateNest(prev).length && prev.parent !== scene.id) throw new Error(L("Nest.OtherParent", { name: game.scenes.get(prev.parent)?.name ?? prev.parent }));
-  const kept = prev && prev.parent === scene.id ? prev.tokens.filter((b) => target.tokens.has(b.id)) : [];
+  const kept = partyInside(target, scene, k);
+  if (!kept) throw new Error(L("Nest.OtherParent", { name: game.scenes.get(getNest(target).parent).name }));
   const stood = docs.map((d) => ({ actorId: d.actorId, name: d.name, x: d.x, y: d.y, width: d.width, height: d.height, elevation: d.elevation ?? 0 }));
   const nest = { parent: scene.id, cell: k, at: Date.now(), by: game.user.id, tokens: [...kept, ...stood] };
   const writeNest = (n) => target.update({ [`flags.${MODULE_ID}.nest`]: foundry.data.operators.ForcedReplacement.create(n) });
@@ -554,6 +554,23 @@ export async function enterScene(scene, k, { tokens = null } = {}) {
   await scene.deleteEmbeddedDocuments("Token", docs.map((d) => d.id));
   await goTo(scene, target);
   return { ok: true, from: scene.id, to: target.id, cell, tokens: made.map((t) => t.id), size };
+}
+
+/**
+ * Who is in a scene already, for a way in from `scene`, cell k: the breadcrumb's tokens still there; null when they came from
+ * another scene that exists (their way back must stay). When that scene is gone, so is their way back: they get this one.
+ */
+function partyInside(target, scene, k) {
+  const prev = getNest(target);
+  if (!prev || R.validateNest(prev).length) return [];
+  const here = prev.tokens.filter((b) => (b.id ? target.tokens.has(b.id) : target.tokens.some((t) => t.actorId === b.actorId)));
+  if (prev.parent === scene.id || !here.length) return here;
+  if (game.scenes.get(prev.parent)) return null;
+  const realm = getRealm(scene), c = centreOf(realm, R.anchorOf(realm, k)), size = R.tokenSize(realm), offs = R.partyOffsets(here.length, size, realm.hexSize);
+  return here.map((b, i) => {
+    const w = Math.round((Number(game.actors?.get(b.actorId)?.prototypeToken?.width) || 1) * size * 1000) / 1000, px = R.tokenPx(w, realm.hexSize);
+    return { ...b, x: Math.round(c.x + offs[i].x - px.width / 2), y: Math.round(c.y + offs[i].y - px.height / 2), width: w, height: w };
+  });
 }
 
 /**
@@ -587,6 +604,117 @@ export async function backScene(scene) {
   return { ok: true, from: scene.id, to: parent.id, cell: nest.cell, tokens: made.map((t) => t.id) };
 }
 
+/**
+ * A double-click on a place (2D or voxels): the scene its cell leads to. The GM with tokens selected takes them in
+ * (Enter); without any, the GM looks inside, and the way back is written so « Back » works. A player opens the scene
+ * when they may see it, as a pin did. A target that is a plain scene (a pin's own scene) opens the same way.
+ */
+export async function openCell(scene, k) {
+  const link = R.enterLink(getRealm(scene), k);
+  if (!link) return null;
+  const target = game.scenes.get(link.scene);
+  if (!target) throw new Error(L("Nest.NoTarget", { id: link.scene }));
+  if (!game.user.isGM) {
+    if (!target.testUserPermission(game.user, "LIMITED")) throw new Error(L("Nest.NotYet"));
+    await target.view();
+    return { ok: true, from: scene.id, to: target.id, tokens: [] };
+  }
+  const picked = canvas.scene?.id === scene.id ? canvas.tokens.controlled.map((t) => t.document) : [];
+  if (picked.length && isRealmScene(target)) return enterScene(scene, k, { tokens: picked });
+  if (picked.length) ui.notifications.info(L("Nest.Plain", { name: target.name }));
+  // a scene someone only looked into keeps no one: the last way in is the way back (a party inside keeps its own)
+  const inside = isRealmScene(target) && partyInside(target, scene, k);
+  if (inside && !(inside.length && getNest(target).parent === scene.id)) await target.update({ [`flags.${MODULE_ID}.nest`]: foundry.data.operators.ForcedReplacement.create({ parent: scene.id, cell: R.anchorOf(getRealm(scene), k), at: Date.now(), by: game.user.id, tokens: inside }) });
+  await target.view();
+  return { ok: true, from: scene.id, to: target.id, tokens: [] };
+}
+
+/* ------------------------------------------------ pins become tiles (phase 5f, D-46.2) ------------------------------------------------ */
+
+const isPin = (n) => !!n.getFlag(MODULE_ID, "pin");
+/** The pins a realm map can take: those of the phase 1 realm map scene and its own, with where they stand. */
+export function convertiblePins(scene) {
+  const old = game.scenes.get(game.settings.get(MODULE_ID, "realmSceneId")) ?? game.scenes.find((s) => s.getFlag(MODULE_ID, "role") === "realm");
+  return [...new Set([old, scene])].filter(Boolean).flatMap((s) => s.notes.filter(isPin).map((note) => ({ note, id: note.uuid, name: note.text || note.entry?.name || "", x: note.x, y: note.y,
+    scene: note.getFlag(MODULE_ID, "sceneId"), journal: note.entry?.uuid ?? null, from: { width: s.width, height: s.height } })));
+}
+/** Those with no place here: never converted, or their place was painted over or removed since. */
+const waiting = (scene, all = convertiblePins(scene)) => {
+  const here = new Set(Object.values(getRealm(scene)?.cells ?? {}).map((c) => c.attrs?.pin));
+  return all.filter((p) => p.note.getFlag(MODULE_ID, "converted")?.scene !== scene.id || !here.has(p.id));
+};
+/**
+ * « Convert pins »: each pin becomes an « enter scene » cell with its name, its journal and its scene; its Note stays,
+ * hidden, until the GM deletes it. A pin already converted here is left alone, so running it twice changes nothing. A pin
+ * whose scene is gone is reported, never dropped. Returns { ok, placed, already, lost: [names] }.
+ */
+export function convertPins(scene) {
+  return queued(scene, async () => {
+    if (!game.user.isGM) throw new Error(L("Error.GMOnly"));
+    const realm = getRealm(scene);
+    if (!realm) throw new Error(L("Error.NotRealm"));
+    const { lib } = await loadLibrary();
+    const all = convertiblePins(scene), todo = waiting(scene, all), lost = todo.filter((p) => !game.scenes.get(p.scene));
+    const { realm: next, placed, already } = R.pinsToCells(realm, todo.filter((p) => !lost.includes(p)), lib);
+    if (placed.length) {
+      const r = await syncRealm(scene, next, { gateKeys: placed.map((p) => p.key) });
+      if (!r.ok) throw new Error(r.reason);
+      lastResult.value = r;
+      undoStacks.delete(scene.id); // an older realm put back would drop the places while their pins are hidden
+    }
+    // the pins are hidden only once their cells are stored; a run that stopped in between finishes here the next time
+    for (const { id, key: k } of [...placed, ...already]) await all.find((p) => p.id === id).note.setFlag(MODULE_ID, "converted", { scene: scene.id, key: k });
+    if (lost.length) ui.notifications.warn(L("Pins.Lost", { names: lost.map((p) => p.name).join(", ") }));
+    panel?.refresh();
+    return { ok: true, placed, already: [...already, ...all.filter((p) => !todo.includes(p)).map((p) => ({ id: p.id, key: p.note.getFlag(MODULE_ID, "converted").key }))], lost: lost.map((p) => p.name) };
+  });
+}
+/** Does a place of a realm map open this journal record? Then deleting the old pin must not delete it. */
+export const recordInUse = (entry) => game.scenes.some((s) => Object.values(getRealm(s)?.cells ?? {}).some((c) => c.attrs?.journal === entry.uuid));
+
+/* ------------------------------------------------ the names of the places ------------------------------------------------ */
+
+/** The name a cell shows this user: a place that leads to a scene they may not see yet stays unnamed. */
+export function cellLabel(scene, k) {
+  const realm = getRealm(scene), c = realm?.cells?.[R.anchorOf(realm, k)];
+  if (!c?.attrs?.name) return null;
+  const target = c.attrs.enter && game.scenes.get(c.attrs.enter.scene);
+  return game.user.isGM || !target || target.testUserPermission(game.user, "LIMITED") ? c.attrs.name : null;
+}
+let labels = null;
+/** 2D: the name under each place of a realm map (the hexes cover the picture's own lettering). */
+function drawLabels() {
+  labels?.destroy({ children: true }); labels = null;
+  const scene = canvas?.scene, realm = getRealm(scene);
+  if (!canvas?.ready || realm?.scale !== "realm") return;
+  labels = canvas.interface.addChild(new PIXI.Container());
+  labels.eventMode = "none";
+  const Text = foundry.canvas.containers.PreciseText;
+  const put = []; // a name that would cover another goes a line lower
+  for (const k of Object.keys(realm.cells)) {
+    const name = !realm.cells[k].part && cellLabel(scene, k);
+    if (!name) continue;
+    const t = labels.addChild(new Text(name, Text.getTextStyle({ fontSize: Math.round(realm.hexSize * 0.2), fill: "#ffffff", stroke: "#101010" })));
+    const c = centreOf(realm, k);
+    let y = c.y + realm.hexSize * 0.3;
+    while (put.some((o) => Math.abs(o.x - c.x) < (o.w + t.width) / 2 && Math.abs(o.y - y) < t.height * 0.8)) y += t.height * 0.8;
+    put.push({ x: c.x, y, w: t.width });
+    t.anchor.set(0.5, 0); t.position.set(c.x, y);
+  }
+}
+let tip = null, tipAt = 0;
+/** Voxels: the name of the place under the pointer, looked up at most 8 times a second and never while dragging. */
+function onPointerMove(ev) {
+  if (!game.Levels3DPreview?._active || getRealm(canvas?.scene)?.scale !== "realm") { tip?.remove(); tip = null; return; }
+  if (ev.buttons || performance.now() - tipAt < 125) return;
+  tipAt = performance.now();
+  const k = overInterface(ev) ? null : pointedCell(ev), name = k && cellLabel(canvas.scene, k);
+  if (!name) { tip?.remove(); tip = null; return; }
+  if (!tip) { tip = document.createElement("div"); tip.id = "foundryrealm-place"; document.body.append(tip); }
+  tip.textContent = name;
+  tip.style.left = `${ev.clientX + 14}px`; tip.style.top = `${ev.clientY + 14}px`;
+}
+
 /** The chain of scenes the party came through, top first (each scene's breadcrumb names its parent). */
 export const breadcrumb = (scene) => R.breadcrumbChain(scene?.id, (id) => { const s = game.scenes.get(id); return s && { name: s.name, nest: getNest(s) }; });
 
@@ -597,8 +725,13 @@ function renderBreadcrumb() {
   const chain = scene && isRealmScene(scene) && getNest(scene) ? breadcrumb(scene) : [];
   if (chain.length < 2) { bar?.remove(); return; }
   if (!bar) { bar = document.createElement("nav"); bar.id = "foundryrealm-breadcrumb"; document.body.append(bar); }
-  bar.innerHTML = chain.map((c, i) => `<span class="fr-crumb ${i === chain.length - 1 ? "here" : ""}">${esc(c.name)}</span>`).join(`<i class="fa-solid fa-chevron-right"></i>`)
+  bar.innerHTML = chain.map((c, i) => `<span class="fr-crumb ${i === chain.length - 1 ? "here" : "up"}" data-scene="${esc(c.id)}">${esc(c.name)}</span>`).join(`<i class="fa-solid fa-chevron-right"></i>`)
     + (game.user.isGM ? `<button type="button" data-fr="back"><i class="fa-solid fa-arrow-left"></i> ${L("Nest.Back")}</button>` : "");
+  // anyone may look at a scene above this one (no token moves); the party itself climbs with « Back »
+  bar.querySelectorAll(".fr-crumb.up").forEach((x) => x.addEventListener("click", () => {
+    const s = game.scenes.get(x.dataset.scene);
+    if (s?.testUserPermission(game.user, "LIMITED")) s.view(); else ui.notifications.warn(L("Nest.NotYet"));
+  }));
   bar.querySelector("[data-fr=back]")?.addEventListener("click", () => backScene(scene).catch((e) => ui.notifications.warn(e.message)));
 }
 
@@ -820,7 +953,9 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
   }
 
   _tile({ lib }, realm) {
-    if (!this.selected || !realm.cells[this.selected]) return `<p class="fr-empty">${L("Panel.NoSelection")}</p>`;
+    const doubts = R.doubtfulCells(realm).length;
+    const check = doubts ? `<p class="fr-doubts">${L("Doubt.Count", { n: doubts })} <button type="button" data-do="nextdoubt"><i class="fa-solid fa-magnifying-glass-location"></i> ${L("Doubt.Next")}</button></p>` : "";
+    if (!this.selected || !realm.cells[this.selected]) return `${check}<p class="fr-empty">${L("Panel.NoSelection")}</p>`;
     const rules = R.cellRules(realm, this.selected, lib);
     const c = realm.cells[rules.anchor];
     const e = rules.entry ?? {};
@@ -830,11 +965,13 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
     const levels = R.tileLevels(e);
     const lvl = levels.length ? `<div class="form-group"><label>${L("Panel.Level")}</label><select data-attr="level">${levels.map((n) => `<option value="${n}" ${R.cellLevel(e, c) === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>` : "";
     const link = R.enterLink(realm, rules.anchor);
-    const scenes = game.scenes.filter((x) => isRealmScene(x) && x.id !== this.scene?.id);
+    // a pin's own scene may be a plain one: it stays in the list of the cell that leads to it
+    const scenes = game.scenes.filter((x) => (isRealmScene(x) || x.id === link?.scene) && x.id !== this.scene?.id);
     const enter = `<div class="form-group"><label>${L("Panel.Enter")}</label><select data-enter="scene"><option value="">${L("Panel.EnterNone")}</option>${scenes.map((x) => `<option value="${x.id}" ${link?.scene === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
-      ${link ? `<p class="hint">${L("Panel.EnterHint", { n: canvas.tokens?.controlled?.length ?? 0 })}</p><div class="fr-buttons"><button type="button" data-do="enter"><i class="fa-solid fa-door-open"></i> ${L("Nest.Enter")}</button></div>` : ""}`;
+      ${link && !isRealmScene(game.scenes.get(link.scene)) ? `<div class="fr-buttons"><button type="button" data-do="look"><i class="fa-solid fa-door-open"></i> ${L("Panel.OpenScene")}</button></div>` : link ? `<p class="hint">${L("Panel.EnterHint", { n: canvas.tokens?.controlled?.length ?? 0 })}</p><div class="fr-buttons"><button type="button" data-do="enter"><i class="fa-solid fa-door-open"></i> ${L("Nest.Enter")}</button></div>` : ""}`;
     const fixed = e.kind === "fixed";
-    return `<div class="fr-card ${e.madeBy === "gm" ? "fr-gm" : ""}">
+    const doubt = attrs.doubt ? `<div class="fr-doubt"><p>${L("Doubt.This", { what: esc(attrs.doubt) })}</p><div class="fr-buttons"><button type="button" data-do="sure"><i class="fa-solid fa-check"></i> ${L("Doubt.Right")}</button></div></div>` : "";
+    return `${check}<div class="fr-card ${e.madeBy === "gm" ? "fr-gm" : ""}">${doubt}
       ${e.top ? `<img src="${esc(e.madeBy === "gm" ? e.top : modPath(e.top))}" alt="">` : ""}
       <h3>${esc(attrs.name ?? e.name)}</h3><p>${attrs.name ? `${esc(e.name)}. ` : ""}${esc(attrs.description ?? e.description)}</p>
       ${attrs.shop?.name ? `<p class="fr-meta">${L("Panel.Shop")}: ${esc(attrs.shop.name)}${attrs.shop.description ? ` (${esc(attrs.shop.description)})` : ""}</p>` : ""}${attrs.enterName && !attrs.enter ? `<p class="fr-meta">${L("Panel.EnterName", { name: esc(attrs.enterName) })}</p>` : ""}
@@ -844,7 +981,7 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
       <div class="form-group"><label>${L("Panel.Elevation")}</label><input type="number" data-attr="elevation" step="1" value="${esc(attrs.elevation ?? e.elevation ?? 0)}"></div>
       <div class="form-group"><label>${L("Panel.Note")}</label><input type="text" data-attr="note" value="${esc(attrs.note ?? "")}"></div>
       <div class="form-group"><label>${L("Panel.Behaviour")}</label><input type="text" disabled value="${esc(e.behaviour?.type ?? "none")}"><p class="hint">${L("Panel.BehaviourLater")}</p></div>
-      ${lvl}${enter}
+      ${lvl}${enter}${attrs.journal ? `<div class="fr-buttons"><button type="button" data-do="journal"><i class="fa-solid fa-book-open"></i> ${L("Panel.OpenJournal")}</button></div>` : ""}
       <div class="fr-buttons"><button type="button" data-do="rotate" ${fixed ? "" : `disabled title="${esc(L("Autotiled"))}"`}><i class="fa-solid fa-rotate-right"></i> ${L("Panel.Rotate")}</button>
       <button type="button" data-do="remove"><i class="fa-solid fa-eraser"></i> ${L("Panel.Remove")}</button></div></div>`;
   }
@@ -875,6 +1012,7 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
       <div class="form-group"><label>${L("Panel.TokenSize")}</label><input type="number" data-realm="tokenSize" min="0.1" max="4" step="0.05" value="${realm.tokenSize ?? ""}" placeholder="${+R.defaultTokenSize(realm).toFixed(3)}"><p class="hint">${L("Panel.TokenSizeHint", { size: +R.tokenSize(realm).toFixed(3) })}</p></div>
       <div class="form-group"><label>${L("Panel.Show3D")}</label><input type="checkbox" data-realm="showTokens3D" ${R.showTokens3D(realm) ? "checked" : ""}></div>
       ${getNest(this.scene) ? `<p class="fr-crumbs">${breadcrumb(this.scene).map((c) => esc(c.name)).join(" › ")}</p>` : ""}
+      ${realm.scale === "realm" && waiting(this.scene).length ? `<p class="hint">${L("Pins.Hint", { n: waiting(this.scene).length })}</p><div class="fr-buttons"><button type="button" data-do="pins"><i class="fa-solid fa-map-location-dot"></i> ${L("Pins.Convert")}</button></div>` : ""}
       <div class="fr-buttons"><button type="button" data-do="export"><i class="fa-solid fa-file-export"></i> ${L("Panel.Export")}</button>
       <button type="button" data-do="rebuild"><i class="fa-solid fa-cubes"></i> ${L("Panel.Rebuild")}</button>
       ${this.selected ? `<button type="button" data-do="entry"><i class="fa-solid fa-location-dot"></i> ${L("Panel.SetEntry")}</button>` : ""}
@@ -918,7 +1056,23 @@ class RealmPanel extends foundry.applications.api.ApplicationV2 {
     if (what === "enter" && this.selected) return warn(enterScene(s, this.selected));
     if (what === "back") return warn(backScene(s));
     if (what === "entry" && this.selected) return warn(setRealmFields(s, { entry: R.anchorOf(getRealm(s), this.selected) }));
+    if (what === "look" && this.selected) return warn(openCell(s, this.selected));
+    if (what === "journal" && this.selected) { const r = getRealm(s); return warn(fromUuid(r.cells[R.anchorOf(r, this.selected)].attrs.journal).then((d) => { if (!d) throw new Error(L("Pins.NoJournal")); return d.sheet.render(true); })); }
+    if (what === "sure" && this.selected) return editRealm(s, { op: "attrs", key: this.selected, attrs: { doubt: null } });
+    if (what === "pins") return convertPins(s).then((r) => { if (r.ok) ui.notifications.info(L("Pins.Done", { n: r.placed.length, already: r.already.length })); });
+    if (what === "nextdoubt") return this._nextDoubt();
     if (what === "newtile") return warn(newTileDialog(s));
+  }
+
+  /** The next cell the draft was not sure of, after the selected one, brought to the middle of the view. */
+  _nextDoubt() {
+    const realm = getRealm(this.scene), all = R.doubtfulCells(realm);
+    if (!all.length) return;
+    const k = all[(all.indexOf(this.selected) + 1) % all.length], c = centreOf(realm, k);
+    this.selected = k;
+    highlight(this.scene, k);
+    canvas.animatePan({ x: c.x, y: c.y, duration: 250 });
+    this.render();
   }
 
   /** A cell clicked on the canvas: place the armed tile there, else select it. */
@@ -991,6 +1145,23 @@ function onCanvasPointer(ev) {
   if (k) panel.cellClicked(k).catch((e) => ui.notifications.error(e.message));
 }
 
+/** The windows, the sidebar and the controls keep their own clicks. */
+const overInterface = (ev) => !!ev.target?.closest?.(".application, #interface .ui-control, #sidebar, #controls, #navigation, #players, #hotbar, nav, aside, form");
+/** The cell under the pointer, on the 2D map or on the voxels. */
+function pointedCell(ev) {
+  const p = game.Levels3DPreview?._active ? voxelPointAt(ev.clientX, ev.clientY)
+    : ev.target === canvas.app?.view ? canvas.canvasCoordinatesFromClient({ x: ev.clientX, y: ev.clientY }) : null;
+  return p ? cellAt(canvas.scene, p) : null;
+}
+function onDoubleClick(ev) {
+  if (!canvas?.ready || !isRealmScene(canvas.scene) || panel?.armed || overInterface(ev)) return;
+  if (!game.Levels3DPreview?._active && (canvas.tokens?.hover || canvas.notes?.hover)) return; // theirs comes first
+  const k = pointedCell(ev);
+  if (!k || !R.enterLink(getRealm(canvas.scene), k)) return;
+  ev.stopPropagation();
+  openCell(canvas.scene, k).catch((e) => ui.notifications.warn(e.message));
+}
+
 /* ------------------------------------------------ hooks ------------------------------------------------ */
 
 export function registerRealm() {
@@ -1040,18 +1211,26 @@ export function registerRealm() {
     const view = cv.app?.canvas ?? cv.app?.view;
     if (view && !view.__foundryrealmRealm) { view.addEventListener("pointerdown", onCanvasPointer); view.__foundryrealmRealm = true; }
     renderBreadcrumb();
+    drawLabels();
     hideTokensIn3D(game.Levels3DPreview);
     if (!game.user.isGM) return;
     if (cv.scene && isRealmScene(cv.scene)) openPanel().catch((e) => console.warn(`${MODULE_ID} | panel`, e));
     else closePanel();
   });
+  Hooks.on("canvasTearDown", () => { labels = null; }); // Foundry destroys the interface group and what it holds
+  Hooks.once("ready", () => { window.addEventListener("dblclick", onDoubleClick, true); window.addEventListener("pointermove", onPointerMove, { passive: true }); });
+  // a converted pin's note stays in the world, out of sight, until the GM deletes it (D-46.2)
+  Hooks.on("refreshNote", (note) => { if (note.document.getFlag(MODULE_ID, "converted")) note.visible = false; });
+  Hooks.on("updateNote", (note, change) => { if (foundry.utils.hasProperty(change, `flags.${MODULE_ID}`)) note.object?.renderFlags?.set({ refreshVisibility: true }); });
   // characters in voxels (D-35): the rule goes on 3D Canvas's token class as soon as it exists
   Hooks.once("3DCanvasReady", (L) => hideTokensIn3D(L));
   // the breadcrumb follows its flag; a « newtile » the watcher finished becomes a GM tile on the GM who asked
   Hooks.on("updateScene", (scene, change) => {
+    if (change && "ownership" in change) drawLabels(); // a place revealed or hidden: its name follows on every screen
     const f = change?.flags?.[MODULE_ID];
     if (!f) return;
     if (scene.id === canvas?.scene?.id && ("nest" in f || "-=nest" in f || "realm" in f || Object.keys(f).length)) renderBreadcrumb();
+    if (scene.id === canvas?.scene?.id && "realm" in f) drawLabels();
     if (!game.user.isGM || !f.buildQueue) return;
     for (const id of Object.keys(f.buildQueue)) {
       const req = scene.getFlag(MODULE_ID, "buildQueue")?.[id];

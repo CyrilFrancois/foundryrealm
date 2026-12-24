@@ -107,7 +107,7 @@ export function voxelPointAt(clientX, clientY) {
   const ndc = new T.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   const ray = new T.Raycaster();
   ray.setFromCamera(ndc, L.camera);
-  const ours = canvas.scene.tiles.filter((x) => x.getFlag(MODULE_ID, "voxel")).map((x) => L.tiles?.[x.id]?.mesh).filter(Boolean);
+  const ours = canvas.scene.tiles.filter((x) => x.getFlag(MODULE_ID, "voxel") || x.getFlag(MODULE_ID, "realmChunk")).map((x) => L.tiles?.[x.id]?.mesh).filter(Boolean);
   const hit = ray.intersectObjects(ours, true)[0];
   if (!hit) return null;
   const tokens = Object.values(L.tokens ?? {}).map((x) => x.mesh).filter(Boolean);

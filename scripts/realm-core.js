@@ -16,6 +16,7 @@ import { makeGrid, cubeToPoint, hexOfPoint, DIRS, key } from "./voxel-core/gen/h
 import { meshRegion } from "./voxel-core/gen/mesh.mjs";
 import { toGLB } from "./voxel-core/gen/export.mjs";
 import { tileJSON, bytesHash, chunkGroups, rebuildSet, CHUNK_HEXES } from "./voxel-core/gen/tile.mjs";
+import { groupsOf } from "./voxel-core/gen/styles.mjs";
 import { checkEdges } from "./voxel-core/check/edge-core.mjs";
 import { PALETTE } from "./voxel-core/gen/palette.mjs";
 import { REALM_VERSION, DEFAULT_TILE, SCALES, libraryScale, MAX_SIDE, MAX_RECT, MIN_HEX, hexagonCells, rectCells, gmTileId, SHAPE_OFFSETS, gmTileRecord } from "./voxel-core/gen/realm-grid.mjs";
@@ -115,6 +116,14 @@ export function footprintAt(realm, k, entry) {
   return keys.every((x) => realm.cells[x]) ? keys : null;
 }
 
+/** What a place keeps when the GM gives it another tile that can lead to a scene (a village made a castle, D-46.3): its
+ *  name, its links and the pin it came from. Any other placement starts clean. */
+const PLACE_ATTRS = ["name", "description", "enter", "enterName", "journal", "pin"];
+function keptOnSwap(cell, from, to) {
+  if (to?.behaviour?.type !== "enterScene" || !(from?.behaviour?.type === "enterScene" || cell.attrs?.enter)) return {};
+  return Object.fromEntries(PLACE_ATTRS.filter((x) => cell.attrs?.[x] !== undefined).map((x) => [x, clone(cell.attrs[x])]));
+}
+
 /** Clear the model anchored at a (its part cells back to grass). Mutates cells. */
 function clearModel(cells, a) {
   for (const [k, c] of Object.entries(cells)) if (c.part === a) cells[k] = { tile: DEFAULT_TILE, rot: 0, attrs: {} };
@@ -138,8 +147,9 @@ export function applyEdit(realm, edit, lib = null) {
     if (!fp) throw new Error(`« ${edit.entry?.name ?? edit.tile} » needs ${edit.entry.offsets.length} cells in a row from here: one is outside the scene`);
     // whatever stood on the cells it covers goes (a model under any of them is cleared whole)
     for (const x of fp) { const ax = anchorOf(next, x); for (const [y, c] of Object.entries(cells)) if (y === ax || c.part === ax) changed.add(y); clearModel(cells, ax); }
+    const was = realm.cells[a];
     clearModel(cells, a);
-    cells[k] = { tile: edit.tile, rot: edit.rot ?? 0, attrs: { ...(edit.attrs ?? {}) } };
+    cells[k] = { tile: edit.tile, rot: edit.rot ?? 0, attrs: { ...(a === k && !edit.attrs ? keptOnSwap(was, lib?.get(was.tile), edit.entry) : edit.attrs ?? {}) } };
     for (const x of fp.slice(1)) cells[x] = { part: k };
     fp.forEach((x) => changed.add(x));
   } else if (edit.op === "rotate") {
@@ -453,6 +463,45 @@ export function enterLink(realm, k) {
   const e = realm?.cells?.[a]?.attrs?.enter;
   return e && typeof e.scene === "string" && e.scene ? { scene: e.scene, ...(typeof e.cell === "string" && e.cell ? { cell: e.cell } : {}) } : null;
 }
+/** The tile a converted pin stands as when the map draws no place there: the GM picks another (D-46.3). */
+export const PIN_TILE = "realm-village";
+const sameName = (a, b) => { const n = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); return !!n(a) && n(a) === n(b); };
+/**
+ * Phase 1's pins → « enter scene » cells of a realm map (D-46.2). pins: [{ id, name, x, y, scene, journal, from: { width,
+ * height } }], x and y on a map of size `from` (the same picture, whatever its size here).
+ * A pin goes to the place of its name within two hexes, else to its own hex, else to the nearest that is free: never on
+ * water, a road or a bridge (the line would be cut), never on another place. A cell that already holds the pin is left as
+ * it is, so a second run changes nothing. Returns { realm, placed: [{ id, key, tile }], already: [{ id, key }] }; throws
+ * when a pin has no free cell, before anything is changed.
+ */
+export function pinsToCells(realm, pins, lib) {
+  if (realm.scale !== "realm") throw new Error("pins become tiles on a scene of scale « realm »");
+  const next = clone(realm), placed = [], already = [];
+  const g = makeGrid("hexoddr", realm.hexSize), size = sceneSize(realm);
+  const at = Object.keys(next.cells).filter((k) => !next.cells[k].part).map((k) => { const [q, r] = k.split(",").map(Number); return { k, c: cubeToPoint(g, { q, r }) }; });
+  const has = new Map(at.filter(({ k }) => next.cells[k].attrs?.pin).map(({ k }) => [next.cells[k].attrs.pin, k]));
+  const isPlace = (k) => lib.get(next.cells[k].tile)?.behaviour?.type === "enterScene";
+  const linked = (k) => { const a = next.cells[k].attrs ?? {}; return !!(a.enter || a.enterName || a.pin); };
+  const land = (k) => { const e = lib.get(next.cells[k].tile); return e?.kind === "terrain" && e.movement !== "swim" && !Object.values(groupsOf(e.terrain)).includes("linear"); };
+  for (const p of pins) {
+    if (has.has(p.id)) { already.push({ id: p.id, key: has.get(p.id) }); continue; }
+    const x = p.x * size.width / (p.from?.width ?? size.width), y = p.y * size.height / (p.from?.height ?? size.height);
+    const near = at.map(({ k, c }) => ({ k, d: Math.hypot(c.x - x, c.y - y) })).sort((a, b) => a.d - b.d || (a.k < b.k ? -1 : 1));
+    const named = near.find(({ k, d }) => d <= 2.2 * realm.hexSize && isPlace(k) && !linked(k) && sameName(next.cells[k].attrs?.name, p.name));
+    const free = named ?? near.find(({ k }) => !linked(k) && (land(k) || (isPlace(k) && !next.cells[k].attrs?.name)));
+    if (!free) throw new Error(`no free cell for the pin « ${p.name} »`);
+    const c = next.cells[free.k], kept = isPlace(free.k);
+    next.cells[free.k] = { tile: kept ? c.tile : PIN_TILE, rot: kept ? c.rot ?? 0 : 0,
+      attrs: { ...(kept ? c.attrs : {}), name: p.name, enter: { scene: p.scene }, ...(p.journal ? { journal: p.journal } : {}), pin: p.id } };
+    delete next.cells[free.k].attrs.doubt;
+    has.set(p.id, free.k); placed.push({ id: p.id, key: free.k, tile: next.cells[free.k].tile });
+  }
+  return { realm: next, placed, already };
+}
+/** The cells the draft was not sure of (attrs.doubt says between what), row by row: what the GM has to look at (D-46.1). */
+export const doubtfulCells = (realm) => Object.keys(realm?.cells ?? {}).filter((k) => realm.cells[k].attrs?.doubt)
+  .map((k) => k.split(",").map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]).map((c) => c.join(","));
+
 /** The cell a party enters a scene by: the link's cell, else the scene's own entry, else its middle cell. */
 export function entryCell(realm, link = null) {
   for (const k of [link?.cell, realm.entry]) if (k && realm.cells[k] && !realm.cells[k].part) return k;

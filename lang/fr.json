@@ -29,7 +29,9 @@
       "DeleteBoth": "Supprimer l'épingle et sa scène",
       "Cancel": "Annuler",
       "None": "Aucune épingle FoundryRealm sur cette scène.",
-      "Close": "Fermer"
+      "Close": "Fermer",
+      "Converted": "devenue une tuile",
+      "Restore": "Réafficher l’épingle"
     },
     "Info": {
       "RealmSet": "Carte du royaume définie : {name}",
@@ -234,7 +236,9 @@
         "TokenSizeHint": "Les jetons de cette scène font {size} d’une case ; vide = la valeur du niveau.",
         "Show3D": "Montrer les personnages en voxels",
         "Shop": "Boutique",
-        "EnterName": "Mène à « {name} » : choisissez sa scène ci-dessous quand elle existe."
+        "EnterName": "Mène à « {name} » : choisissez sa scène ci-dessous quand elle existe.",
+        "OpenScene": "Ouvrir sa scène",
+        "OpenJournal": "Ouvrir son journal"
       },
       "Movement": {
         "open": "libre",
@@ -309,7 +313,9 @@
         "Self": "Une case ne peut pas mener à sa propre scène.",
         "NoTokens": "Sélectionnez d’abord les jetons du groupe.",
         "NoCrumb": "Pas de retour : cette scène ne garde pas de fil d’Ariane ({why}).",
-        "OtherParent": "Le groupe de cette scène vient de « {name} » : ramenez-le d’abord (un seul retour par scène)."
+        "OtherParent": "Le groupe de cette scène vient de « {name} » : ramenez-le d’abord (un seul retour par scène).",
+        "NotYet": "Vous ne pouvez pas encore voir ce lieu.",
+        "Plain": "« {name} » n’est pas une scène FoundryRealm : elle s’ouvre pour vous, les personnages restent où ils sont."
       },
       "NewTile": {
         "Button": "Nouvelle tuile",
@@ -328,6 +334,19 @@
         "Refused": "Le fichier de bâtiment a été refusé à l’étape {stage}.",
         "Verdict": "Pourquoi le fichier est refusé",
         "Edges": "Refusé : seule, elle laisse {n} bord(s) discordant(s) ({what})."
+      },
+      "Doubt": {
+        "Count": "{n} cases à vérifier : l’image de la carte n’y était pas claire.",
+        "Next": "Suivante",
+        "This": "Pas sûr : {what}. Choisissez une autre tuile dans la Bibliothèque, ou gardez-la.",
+        "Right": "C’est juste"
+      },
+      "Pins": {
+        "Convert": "Convertir les épingles",
+        "Hint": "{n} épingles de la carte du royaume peuvent devenir des tuiles qui ouvrent leur scène. Les épingles restent, cachées, jusqu’à ce que vous les supprimiez. La tuile d’une épingle cachée est visible des joueurs, sans son nom.",
+        "Done": "{n} épingles sont devenues des tuiles ({already} l’étaient déjà).",
+        "Lost": "Ces épingles mènent à une scène qui n’existe plus et restent telles quelles : {names}.",
+        "NoJournal": "Le journal de ce lieu n’existe plus."
       }
     },
     "Background": {

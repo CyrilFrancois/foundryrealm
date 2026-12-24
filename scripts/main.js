@@ -23,7 +23,8 @@ import { registerView, toggleView, currentView, isIntegratedGPU, applyResolution
 import { registerBackgroundCap, backgroundCap, capLog } from "./background-cap.js";
 import { registerCard, buildingCard, buildingAtPoint, cardData, voxelPointAt } from "./card.js";
 import { registerRealm, createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, importLocation, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, realmCore,
-  setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex } from "./realm.js";
+  setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex,
+  openCell, convertPins, convertiblePins, recordInUse, cellLabel } from "./realm.js";
 
 const MODULE_ID = "foundryrealm";
 const PIN_TOOL = "foundryrealm-pin";
@@ -255,11 +256,12 @@ async function managePinsDialog() {
   const scene = canvas.scene;
   const pins = scene ? getPins(scene) : [];
   const rows = pins.map((n) => `<tr data-note="${n.id}"><td>${esc(n.text)}</td>
-      <td>${isPinVisible(n) ? t("Manage.Shown") : t("Manage.Hidden")}</td>
+      <td>${flag(n, "converted") ? t("Manage.Converted") : isPinVisible(n) ? t("Manage.Shown") : t("Manage.Hidden")}</td>
       <td class="fr-actions">
         <button type="button" data-act="open" title="${t("Manage.Open")}"><i class="fa-solid fa-door-open"></i></button>
         <button type="button" data-act="rename" title="${t("Manage.Rename")}"><i class="fa-solid fa-pen"></i></button>
         <button type="button" data-act="toggle" title="${t("Manage.Toggle")}"><i class="fa-solid fa-eye"></i></button>
+        ${flag(n, "converted") ? `<button type="button" data-act="restore" title="${t("Manage.Restore")}"><i class="fa-solid fa-rotate-left"></i></button>` : ""}
         <button type="button" data-act="delete" title="${t("Manage.Delete")}"><i class="fa-solid fa-trash"></i></button>
       </td></tr>`).join("");
   const content = pins.length
@@ -282,6 +284,8 @@ async function managePinsDialog() {
       if (r?.name) await renamePin(note, r.name);
     } else if (act === "toggle") {
       await setPinVisible(note, !isPinVisible(note));
+    } else if (act === "restore") {
+      await note.unsetFlag(MODULE_ID, "converted"); // the pin shows again; the tile stays
     } else if (act === "delete") {
       const choice = await DialogV2.wait({ window: { title: t("Manage.Delete") },
         content: `<p>${t("Manage.DeleteAsk", { name: esc(note.text) })}</p>`,
@@ -428,7 +432,7 @@ Hooks.on("deleteScene", (scene, _options, userId) => {
   for (const note of scene.notes) {
     if (!flag(note, "pin")) continue;
     const entry = game.journal.get(note.entryId);
-    if (entry && flag(entry, "role") === "pin") entry.delete().catch((e) => console.error(`${MODULE_ID} |`, e));
+    if (entry && flag(entry, "role") === "pin" && !recordInUse(entry)) entry.delete().catch((e) => console.error(`${MODULE_ID} |`, e));
   }
   if (game.settings.get(MODULE_ID, "realmSceneId") === scene.id) game.settings.set(MODULE_ID, "realmSceneId", "");
 });
@@ -439,11 +443,12 @@ Hooks.on("updateNote", (note, changes, options, userId) => {
   syncPinName(note).catch((e) => console.error(`${MODULE_ID} |`, e));
 });
 
-// A pin deleted by any means (Delete key, our dialog) loses its journal record; its scene is kept.
+// A pin deleted by any means (Delete key, our dialog) loses its journal record; its scene is kept. A record that a place
+// of a realm map opens stays (« Convert pins » gave it to the tile, D-46.2).
 Hooks.on("deleteNote", (note, _options, userId) => {
   if (userId !== game.user.id || !flag(note, "pin")) return;
   const entry = game.journal.get(note.entryId);
-  if (entry && flag(entry, "role") === "pin") entry.delete().catch((e) => console.error(`${MODULE_ID} |`, e));
+  if (entry && flag(entry, "role") === "pin" && !recordInUse(entry)) entry.delete().catch((e) => console.error(`${MODULE_ID} |`, e));
 });
 
 Hooks.once("ready", () => {
@@ -458,7 +463,9 @@ Hooks.once("ready", () => {
     // Phase 5d part 1: FoundryRealm scenes and the GM's editor (realm.js, realm-core.js; the generator in voxel-core/).
     realm: { createRealmScene, syncRealm, editRealm, undoRealm, exportRealmScene, importRealmText, importLocation, openPanel, getPanel, getRealm, isRealmScene, loadLibrary, lastResult, undoDepth, core: realmCore,
       // Phase 5d part 2 (D-40): level, character size and voxel toggle; enter / back; New tile; import a layout scene.
-      setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex },
+      setRealmFields, resizeTokens, enterScene, backScene, getNest, breadcrumb, newTileFromFile, requestNewTile, removeGmTile, watcherOnline, lastTile, lastImport, importLayoutScene, loadVerifier, resetLibrary, tileOfHex,
+      // Phase 5f (D-46): a place opens its scene; phase 1 pins become places.
+      openCell, convertPins, convertiblePins, cellLabel },
     // Phase 3 (0.3.0): voxel scenes through 3D Canvas (voxel.js).
     readVoxelManifest, voxelFreshness, placeVoxelScene, removeVoxelScene, voxelTiles, tileBox, layoutHash,
     // Phase 4: buildings from the GM's description (building.js; the generator is the local watcher, voxel/foundry/watch.mjs).

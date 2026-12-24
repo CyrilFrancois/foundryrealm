@@ -29,7 +29,9 @@
       "DeleteBoth": "Delete the pin and its scene",
       "Cancel": "Cancel",
       "None": "No FoundryRealm pin on this scene yet.",
-      "Close": "Close"
+      "Close": "Close",
+      "Converted": "now a tile",
+      "Restore": "Show the pin again"
     },
     "Info": {
       "RealmSet": "Realm map set: {name}",
@@ -234,7 +236,9 @@
         "TokenSizeHint": "Tokens on this scene are {size} of a grid space; empty = the level default.",
         "Show3D": "Show characters in voxel",
         "Shop": "Shop",
-        "EnterName": "Leads to « {name} »: choose its scene below once it exists."
+        "EnterName": "Leads to « {name} »: choose its scene below once it exists.",
+        "OpenScene": "Open its scene",
+        "OpenJournal": "Open its journal"
       },
       "Movement": {
         "open": "open",
@@ -309,7 +313,9 @@
         "Self": "A cell cannot lead to its own scene.",
         "NoTokens": "Select the party tokens to move first.",
         "NoCrumb": "No way back: this scene keeps no breadcrumb ({why}).",
-        "OtherParent": "The party in this scene came from « {name} »: bring them back first (one way back per scene)."
+        "OtherParent": "The party in this scene came from « {name} »: bring them back first (one way back per scene).",
+        "NotYet": "You cannot see this place yet.",
+        "Plain": "« {name} » is not a FoundryRealm scene: it opens for you, the characters stay where they are."
       },
       "NewTile": {
         "Button": "New tile",
@@ -328,6 +334,19 @@
         "Refused": "The building file was refused at the {stage} gate.",
         "Verdict": "Why the file was refused",
         "Edges": "Refused: built alone it leaves {n} mismatched edge(s) ({what})."
+      },
+      "Doubt": {
+        "Count": "{n} cells to check: the map’s picture was not clear there.",
+        "Next": "Next",
+        "This": "Not sure: {what}. Pick another tile in the Library, or keep it.",
+        "Right": "It is right"
+      },
+      "Pins": {
+        "Convert": "Convert pins",
+        "Hint": "{n} pins of the realm map can become tiles that open their scenes. The pins stay, hidden, until you delete them. A hidden pin’s tile is visible to the players, without its name.",
+        "Done": "{n} pins became tiles ({already} already were).",
+        "Lost": "These pins lead to a scene that no longer exists and were left as they are: {names}.",
+        "NoJournal": "This place’s journal no longer exists."
       }
     },
     "Background": {
