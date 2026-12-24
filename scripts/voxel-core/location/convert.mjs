@@ -48,14 +48,49 @@ function between(g, a, b, avoid = new Set()) {
   for (let k = from.get(b); k && k !== a; k = from.get(k)) out.unshift(k);
   return out;
 }
-/** The free anchor nearest to k where every offset fits, or null. */
-function nearestFree(g, k, offsets, used) {
+/** The free anchor nearest to k where every offset fits (inside the cells of `within`, when given), or null. */
+function nearestFree(g, k, offsets, used, within = null) {
   const seen = new Set([k]), todo = [k];
   for (const x of todo) {
-    if (offsets.every(([dq, dr]) => { const n = step(x, { q: dq, r: dr }); return g.name.has(n) && !used.has(n); })) return x;
+    if (offsets.every(([dq, dr]) => { const n = step(x, { q: dq, r: dr }); return g.name.has(n) && !used.has(n) && (!within || within.has(n)); })) return x;
     for (const d of DIRS) { const n = step(x, d); if (g.name.has(n) && !seen.has(n)) { seen.add(n); todo.push(n); } }
   }
   return null;
+}
+/** The sides of the walls and fences (D-45.1): a flood fill that never enters a cell of `walls` (Map "q,r" → the wall's name)
+ *  cuts the grid into regions; one that does not reach the grid's border is closed, an enclosure.
+ *  Returns home(cells of an entry) → { cells: Set, closed, name } or null: the enclosure it stands in, else the one whose
+ *  ring it stands on (the inner one between two), else the open side it is on (null on a wall that closes nothing). */
+function sidesOf(g, walls) {
+  const region = new Map();
+  for (const k of g.name.keys()) {
+    if (walls.has(k) || region.has(k)) continue;
+    const r = { cells: new Set([k]), closed: true, name: null };
+    for (const x of r.cells) {
+      region.set(x, r);
+      for (const d of DIRS) { const n = step(x, d); if (!g.name.has(n)) r.closed = false; else if (walls.has(n)) r.name ??= walls.get(n); else r.cells.add(n); }
+    }
+  }
+  // how many walls lie between a region and the border: an inner yard is deeper than the bailey around it
+  for (let depth = 0, now = [...new Set(region.values())].filter((r) => !r.closed), seen = new Set(); now.length; depth++) {
+    for (const r of now) r.depth = depth;
+    const todo = now.flatMap((r) => [...r.cells]), next = new Set();
+    for (const x of todo) for (const d of DIRS) {
+      const n = step(x, d), r = region.get(n);
+      if (walls.has(n) && g.name.has(n)) { if (!seen.has(n)) { seen.add(n); todo.push(n); } } else if (r && r.depth === undefined) next.add(r);
+    }
+    now = [...next];
+  }
+  return (fp) => {
+    const inside = fp.map((k) => region.get(k)).find((r) => r?.closed);
+    if (inside) return inside;
+    const ring = fp.filter((k) => walls.has(k)), around = (ks) => ks.flatMap((k) => DIRS.map((d) => step(k, d)));
+    const beside = (ks) => [...new Set(around(ks).map((k) => region.get(k)))].filter((r) => r?.closed);
+    let on = beside(ring);
+    if (!on.length) on = beside(around(ring).filter((k) => walls.has(k))); // a ring's corner touches the inside through the next cell
+    on = on.filter((r) => !on.some((o) => o.depth > r.depth));
+    return on.length ? { cells: new Set(on.flatMap((r) => [...r.cells])), closed: true, name: on[0].name } : region.get(fp[0]) ?? null;
+  };
 }
 /** The cell of the grid nearest to a [column, row] outside it. */
 function clampCell(g, [c, r]) {
@@ -179,6 +214,8 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
   const stands = new Set(); // the cells the entries of « cells » stand on, as written
   for (const c of doc.cells ?? []) { const k = g.at.get(c.at.join(",")); if (k) for (const [dq, dr] of lib.get(c.tile)?.offsets ?? [[0, 0]]) stands.add(step(k, { q: dq, r: dr })); }
   const planned = new Map([...keep].map(([k, id]) => [k, { id, why: "of the first answer runs" }])); // where a path will run once the fixes are followed
+  // the walls as they will stand once the path fixes are followed (D-45.1); a wrong id that means a wall is one already
+  const walls = new Map(), wallOf = (id) => { const e = lib.get(id) ?? lib.get(familyOf(id, ids).ids[0]); return pathGroups(e).includes("wall") ? e : null; };
   const kept = new Map(); // path index → how many of its cells it can keep where another path bars its way
   (doc.paths ?? []).forEach((p, i) => {
     const barred = []; // the cells it cannot share: { j, by }
@@ -192,7 +229,10 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
       if (!k) { bad("cells", `${at}/cells/${j}`, `${show(cr)} is outside the grid: ${outside(g, cr)}`, `end the path inside the grid, for example at ${show(clampCell(g, cr))}`); added.add(g.at.get(clampCell(g, cr))); prev = drawn = null; return; }
       if (prev === k) bad("paths", `${at}/cells/${j}`, `${show(cr)} is written twice in a row`, "write it once");
       else if (prev && !touch(prev, k)) {
-        const gap = between(g, prev, k, stands), way = gap.map((x) => show(g.name.get(x)));
+        let gap = between(g, prev, k, stands);
+        // a wall that went far around a building would leave the building on the other side: then the building moves
+        if (wallOf(p.tile)) { const straight = between(g, prev, k); if (gap.length > straight.length + 2) gap = straight; gap.forEach((x) => walls.set(x, wallOf(p.tile).name)); }
+        const way = gap.map((x) => show(g.name.get(x)));
         gap.forEach((x) => { added.add(x); if (line) planned.set(x, { id: e.id, why: `of ${at} has to run` }); });
         bad("paths", `${at}/cells/${j}`, `${show(g.name.get(prev))} and ${show(cr)} do not touch`, `add ${way.join(", ")} between them`);
       }
@@ -217,6 +257,24 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
     bad("paths", `${at}/cells/${j}`, `a ${by.base.name} (${by.from}) and a ${e.name} cross on ${where}, and no tile joins them`,
       parts.length ? `leave ${where} out of ${at}: write it as ${parts.length === 1 ? "this path" : `these ${parts.length} paths`} instead: ${parts.map((cells) => JSON.stringify({ tile: p.tile, cells })).join(", ")}` : `draw ${at} beside ${by.from}, on cells of its own`);
   });
+
+  // what the walls enclose stays inside (D-45.1)
+  const ends = [];
+  for (const [k, id] of keep) if (wallOf(id)) walls.set(k, wallOf(id).name);
+  for (const p of doc.paths ?? []) {
+    const e = wallOf(p.tile);
+    if (!e) continue;
+    const ks = p.cells.map((c) => g.at.get(c.join(",")) ?? g.at.get(clampCell(g, c)));
+    ks.forEach((k) => walls.set(k, e.name));
+    if (ks[0] === ks.at(-1) || touch(ks[0], ks.at(-1))) continue;
+    ends.push(ks[0], ks.at(-1));
+    const gate = ks.length > 2 ? between(g, ks[0], ks.at(-1)) : []; // its own gate, up to two cells wide
+    if (gate.length === 2) gate.forEach((x) => walls.has(x) || walls.set(x, e.name));
+  }
+  for (const c of doc.cells ?? []) { const k = g.at.get(c.at.join(",")); if (k && c.tile && wallOf(c.tile)) walls.set(k, walls.get(k) ?? wallOf(c.tile).name); }
+  // an opening of one cell between two ends of walls is a gate too, not a way out
+  for (const a of ends) for (const b of ends) if (a !== b && !touch(a, b)) for (const d of DIRS) { const n = step(a, d); if (g.name.has(n) && !walls.has(n) && touch(n, b)) walls.set(n, walls.get(a)); }
+  const home = sidesOf(g, walls);
 
   // then the cells that differ
   const used = new Map(); // "q,r" → the path (in the file) of what covers it
@@ -257,16 +315,19 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
   const give = (x) => given.set(x.e.id, (given.get(x.e.id) ?? 0) + 1);
   let noRoom = 0; // entries of a full map: as many others may be left out
   const noPlace = new Set(); // indexes of the entries that fit nowhere on this grid and its paths
-  /** Where an entry can go, nearest first: a free place, else one on cells that areas can give. Reserved once given. */
-  const place = (k, e, w = null) => {
+  /** Where an entry can go, nearest first: a free place, else one on cells that areas can give. Reserved once given.
+   *  What stands in an enclosure or on its ring only gets a place in that enclosure (null when it has none; `loose`: then
+   *  anywhere, for a cell of a wood or a field); the rest stays on its side of a wall when that side has a free place. */
+  const place = (k, e, w = null, { loose = false, side = w?.out ? null : home(e.offsets.map(([dq, dr]) => step(k, { q: dq, r: dr }))) } = {}) => {
     const at = (x) => e.offsets.map(([dq, dr]) => step(x, { q: dq, r: dr }));
-    const n = nearestFree(g, k, e.offsets, others(w));
+    const only = side?.closed && !loose ? side.cells : null, taken = others(w);
+    const n = (side && nearestFree(g, k, e.offsets, taken, side.cells)) ?? (only ? null : nearestFree(g, k, e.offsets, taken));
     if (n) { at(n).forEach((x) => offered.add(x)); return { at: n, instead: [] }; }
     const on = new Map(); // cell → the entries on it
     for (const x of wish) if (x !== w) for (const y of cover(x)) on.set(y, [...(on.get(y) ?? []), x]);
     const giver = (x) => { const s = on.get(x) ?? []; return s.length === 1 && !s[0].out && s[0].e.id !== e.id && canGive(s[0]) ? s[0] : null; };
     const stuck = new Set([...g.name.keys()].filter((x) => used.has(x) && !giver(x) || held.has(x) || busy.has(x) || offered.has(x) || (on.has(x) && !giver(x))));
-    for (let near; (near = nearestFree(g, k, e.offsets, stuck)); stuck.add(near)) {
+    for (let near; (near = nearestFree(g, k, e.offsets, stuck, only)); stuck.add(near)) {
       const out = at(near).map((x) => [x, giver(x)]).filter(([, x]) => x);
       if (!out.every(([, x]) => canGive(x, out.filter(([, y]) => y.e.id === x.e.id).length))) continue;
       out.forEach(([, x]) => give(x)); at(near).forEach((x) => offered.add(x));
@@ -282,6 +343,8 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
       const p = place(k, e, w);
       if (!p && !nearestFree(g, k, e.offsets, busy)) { noPlace.add(w.i); return `leave it out: this grid has no ${e.offsets.length} cells side by side without a path for it`; }
       if (!p && canGive(w)) { give(w); return `leave this one out: the map is full, and the other « ${e.id} » cells stay`; }
+      const side = w.out ? null : home(fp);
+      if (!p && side?.closed) { noRoom++; return noRoomInside(e, side); }
       if (!p) { noRoom++; return "keep it: the map is full, so leave out one entry that has no name and that the description does not ask for, and put this one there"; }
       const to = show(g.name.get(p.at));
       return p.instead.length ? `move it to ${to}, and remove only what it now covers: ${p.instead.join(", ")}` : `move it to ${to}, which is free`;
@@ -340,9 +403,14 @@ export function layOut(doc, lib, { taken = lib, paths = (id) => ({ building: `gm
 
   const cells = new Map();
   for (const k of g.name.keys()) cells.set(k, out.get(k) ?? { tile: road.get(k)?.entry.id ?? doc.fill, rot: 0, attrs: {} });
-  return { grid: g, cells, tiles, files, issues, noRoom, noPlace, kept, spread, settle, place, isRoom: () => { const o = others(null); return [...g.name.keys()].some((k) => !o.has(k)); }, isFree: (k) => !others(null).has(k) };
+  return { grid: g, cells, tiles, files, issues, noRoom, noPlace, kept, spread, settle, place, home, coverOf: (c) => { const k = g.at.get(c.at.join(",")); return k ? (lib.get(c.tile)?.offsets ?? SHAPE_OFFSETS[c.building?.footprint?.hexes]?.[c.building.footprint.shape ?? 0] ?? [[0, 0]]).map(([dq, dr]) => step(k, { q: dq, r: dr })) : null; }, isRoom: () => { const o = others(null); return [...g.name.keys()].some((k) => !o.has(k)); }, isFree: (k) => !others(null).has(k) };
 }
 const norm = (s) => String(s).trim().toLowerCase();
+/** The fix of an entry whose enclosure is full (D-45.1): said plainly, never a cell outside. */
+export function noRoomInside(e, side) {
+  const n = e.offsets.length;
+  return `no ${n > 1 ? `${n} free cells side by side` : "free cell"} inside the ${side.name}: enlarge the ${side.name} so that it closes around ${n > 1 ? `${n} more cells` : "one more cell"} for it, or remove from inside it something that has no name and that the description does not ask for; keep it inside`;
+}
 /** What may replace a path's own tile: a ground tile of the same groups (a bridge, a plaza), or a defence in a wall (never
  *  where a road goes through it: a blocked cell there would close the place). */
 function mayStandOnPath(e, p) {
