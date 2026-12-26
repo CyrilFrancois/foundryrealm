@@ -120,7 +120,7 @@
         "Remove": "Retirer la scène voxel"
       },
       "No3DCanvas": "3D Canvas (levels-3d-preview) n'est pas actif dans ce monde : le village reste en 2D.",
-      "NoTiles": "Aucune tuile voxel n'a encore été générée pour cette scène sur cet ordinateur. Générez-les depuis le dossier FoundryRealm (Git Bash), puis cliquez à nouveau :",
+      "NoTiles": "Aucune tuile voxel n'a encore été générée pour cette scène sur cet ordinateur. Générez-les depuis le dossier FoundryRealm (Git Bash), puis cliquez à nouveau : Cela demande un programme générateur pas encore publié : créez plutôt une scène avec « Créer une scène FoundryRealm ».",
       "Stale": "Le plan du village a changé depuis la génération de ces tuiles voxel. Générez-les à nouveau depuis le dossier FoundryRealm (Git Bash) :",
       "PlaceAnyway": "Placer quand même les anciennes tuiles ?",
       "Placed": "Scène voxel placée : {n} maillages, {tris} triangles. Ouvrez la vue 3D avec 3D Canvas.",

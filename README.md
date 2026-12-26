@@ -124,8 +124,8 @@ houses, shops, roads, rivers, walls, trees, obstacles, lights, realm-scale land 
   it, Ctrl+Z undoes the last change.
 - **Joins:** roads, rivers and walls join their neighbours by themselves. Every change is built in the GM's browser and
   checked: a change that would leave a mismatched edge is refused, and the scene keeps its state.
-- **What players see:** each cell is one Tile, with a top picture (2D) and a voxel model (3D Canvas, when it is
-  installed), updated live. « Blocked » tiles are ringed with walls; « difficult » tiles form one Region with Foundry's
+- **What players see:** the map is drawn as one Foundry Tile per block of 8 × 8 hexes, with a top picture (2D) and a
+  voxel model (3D Canvas, when it is installed), updated live. Change hexes in the editor, never by moving those Tiles. « Blocked » tiles are ringed with walls; « difficult » tiles form one Region with Foundry's
   « Modify Movement Cost » behaviour.
 - **Files:** the built hexes are uploaded to the world's data, `foundryrealm-realm/<scene id>/`. Import reads a file
   written by Export.
