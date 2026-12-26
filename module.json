@@ -1,7 +1,7 @@
 {
   "id": "foundryrealm",
   "title": "FoundryRealm",
-  "description": "Realm map with GM pins that create and open linked scenes (phase 1); village hex maps where the GM paints establishments as hex footprints and sets terrain and elevation per hex (phase 2); a voxel scene of a village, generated on the GM's computer and shown through 3D Canvas when it is installed, the 2D map staying underneath (phase 3); upgradable establishments to come. Built for a Pathfinder 2e campaign; uses only core Foundry.",
+  "description": "Realm map with pins, hex scenes built from a library of voxel tiles, village maps with buildings, and maps imported from an AI's answer. 2D with core Foundry only; voxels when 3D Canvas is installed. Alpha.",
   "version": "0.3.0",
   "compatibility": {
     "minimum": "14",
@@ -36,5 +36,21 @@
   "bugs": "https://github.com/CyrilFrancois/foundryrealm/issues",
   "styles": [
     "styles/realm.css"
-  ]
+  ],
+  "relationships": {
+    "recommends": [
+      {
+        "id": "foundryrealm-intermission",
+        "type": "module",
+        "manifest": "https://github.com/CyrilFrancois/foundryrealm-intermission/releases/latest/download/module.json",
+        "reason": "Intermission: the days between missions. Optional: each module works alone."
+      },
+      {
+        "id": "foundryrealm-scrolls",
+        "type": "module",
+        "manifest": "https://github.com/CyrilFrancois/foundryrealm-scrolls/releases/latest/download/module.json",
+        "reason": "Craft a Scroll button. Optional: each module works alone."
+      }
+    ]
+  }
 }

@@ -1,11 +1,8 @@
 // FoundryRealm phase 5: a double-click on a building opens its card, in the 2D map and in the voxel view alike.
 //
-// Cyril (2026-12-21, through the STEWARD): « I hope those can have attribute and the same behavior as when clicking on
-// the building on the current scene by the GM. » What a click does on the GM's own village scene is not known yet (his
-// world has not been read: doc/01_context.md §2); a Foundry scene's usual click target is a map note that opens a
-// journal entry, so the card does that: it shows the building's attributes (name, level, description, storeys, size)
-// and opens the journal linked to it, or the journal of a map note standing on its footprint. The full establishment
-// card (attributes, equipment, linked characters, shop) is phase 8 (D-1, D-8): this is its first, read-only form.
+// The card shows the building's attributes (name, level, description, storeys, size) and opens the journal linked to
+// it, or the journal of a map note standing on its footprint. When the Intermission module is active too, the card also
+// lists the NPCs linked to this building there; without it nothing of that shows.
 //
 // 2D: a double-click on the map, on a hex of an establishment, with no token or note under the pointer.
 // Voxels: a double-click on a voxel building in 3D Canvas: a ray from the camera through the pointer hits our voxel
@@ -57,6 +54,11 @@ async function openDoc(uuid) {
   return doc.sheet.render(true);
 }
 
+/** The Intermission module's API when that module is active and ready, else null. */
+const intermission = () => { const m = game.modules.get("foundryrealm-intermission"); return m?.active && m.api?.services ? m.api : null; };
+/** The id this building has for the intermission: its scene and its own id. */
+export const buildingKey = (scene, id) => `${scene.id}.${id}`;
+
 /** The card: attributes for everyone; the GM links a journal, describes / rebuilds, restores. */
 export async function buildingCard(scene, e) {
   const d = cardData(scene, e);
@@ -73,6 +75,13 @@ export async function buildingCard(scene, e) {
     d.journal ? `<button type="button" data-open="${d.journal}"><i class="fa-solid fa-book-open"></i> ${t("OpenJournal")}</button>` : "",
     ...d.notes.map((n) => `<button type="button" data-open="${n.page ?? n.entry}"><i class="fa-solid fa-bookmark"></i> ${esc(n.label)}</button>`),
   ].join(" ");
+  const inter = intermission(), key = buildingKey(scene, d.id);
+  const staff = inter ? inter.services({ building: key }) : [];
+  const others = inter && gm ? inter.services().filter((n) => n.buildingId !== key) : [];
+  const services = !inter || (!staff.length && !gm) ? "" : `<hr><h4><i class="fa-solid fa-campground"></i> ${t("Services")}</h4>
+    ${staff.length ? `<ul>${staff.map((n) => `<li><strong>${esc(n.name)}</strong>${n.activities.length ? `: ${n.activities.map((a) => esc(a.name)).join(", ")}` : ""}</li>`).join("")}</ul>
+      <p><button type="button" data-act="services"><i class="fa-solid fa-campground"></i> ${t("OpenServices")}</button></p>` : `<p class="hint">${t("NoServices")}</p>`}
+    ${others.length ? `<div class="form-group"><label>${t("LinkNpc")}</label><select name="npc"><option value="">${t("None")}</option>${others.map((n) => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join("")}</select></div>` : ""}`;
   const content = `<section class="foundryrealm-card" data-id="${d.id}">
     ${d.description ? `<p><em>${esc(d.description)}</em></p>` : `<p class="hint">${t("NoDescription")}</p>`}
     <table>${rows}</table>
@@ -81,6 +90,7 @@ export async function buildingCard(scene, e) {
       <p><button type="button" data-act="describe"><i class="fa-solid fa-wand-magic-sparkles"></i> ${game.i18n.localize("FOUNDRYREALM.Building.Describe")}</button>
       <button type="button" data-act="paste"><i class="fa-solid fa-paste"></i> ${game.i18n.localize("FOUNDRYREALM.Building.Paste")}</button>
       ${d.previous ? `<button type="button" data-act="restore"><i class="fa-solid fa-clock-rotate-left"></i> ${game.i18n.format("FOUNDRYREALM.Building.Restore", { level: d.level - 1 })}</button>` : ""}</p>` : ""}
+    ${services}
   </section>`;
   const { DialogV2 } = foundry.applications.api;
   const dlg = new DialogV2({ window: { title: d.name, icon: "fa-solid fa-house" }, content,
@@ -90,6 +100,12 @@ export async function buildingCard(scene, e) {
   root.querySelectorAll("button[data-open]").forEach((b) => b.addEventListener("click", () => openDoc(b.dataset.open)));
   root.querySelector("select[name=journal]")?.addEventListener("change", async (ev) => {
     try { await updateEstablishment(scene, d.id, { journal: ev.target.value || "" }); ui.notifications.info(t("Linked")); }
+    catch (err) { ui.notifications.warn(err.message); }
+  });
+  root.querySelector("button[data-act=services]")?.addEventListener("click", () => inter.open({ building: key }));
+  root.querySelector("select[name=npc]")?.addEventListener("change", async (ev) => {
+    if (!ev.target.value) return;
+    try { await inter.link(ev.target.value, key); await dlg.close(); await buildingCard(scene, e); }
     catch (err) { ui.notifications.warn(err.message); }
   });
   root.querySelector("button[data-act=describe]")?.addEventListener("click", async () => { await dlg.close(); await describeBuildingDialog(scene, e); });

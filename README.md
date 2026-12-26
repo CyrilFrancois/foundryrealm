@@ -1,35 +1,37 @@
 # FoundryRealm (Foundry VTT module)
 
-A Foundry VTT v14 module for a Pathfinder 2e campaign: a realm map with pins that open the places on it (regions,
-villages), and, in later versions, villages as hex maps whose establishments the players upgrade with the GM's
-approval.
+**Alpha, very much in progress.** It works, but expect rough edges, and keep it out of a world you care about. Foundry VTT 14 (verified 14.371). English and French.
 
-**State: 0.3.0 on main, not released (the latest release is 0.1.1): phase 3 (a voxel scene of a village, through 3D
-Canvas) on top of phase 2 (village hex maps: layout layer) and phase 1 (realm map and pins).** Foundry 14 (verified 14.371). Core Foundry only for phases 1 and 2: no other module and
-no system API needed (made for pf2e, works with any system); uses libWrapper when it is installed, never requires it.
-The voxel scene (phase 3) is shown by 3D Canvas (`levels-3d-preview`) when the GM has it; without it, the village stays the 2D map. English and French. No map, scene or picture is shipped:
-the GM builds the scenes from his own images.
+A realm map whose pins open the places on it, and hex scenes made of tiles that a GM places, links and changes. It uses
+core Foundry only; the same scenes show as voxels when the free module 3D Canvas is installed. No campaign, map or scene
+is shipped: you use your own images, the tile library, or a map written by an AI.
+
+**[Try it step by step](https://cyrilfrancois.github.io/foundryrealm/quickstart.html)** (all three modules, with pictures) · **[Roadmap](ROADMAP.md)**
+
+## Three modules, each usable alone
+| Module | What it does | Manifest URL to paste in « Install Module » |
+|---|---|---|
+| **FoundryRealm** | realm map, hex scenes, voxels | `https://github.com/CyrilFrancois/foundryrealm/releases/latest/download/module.json` |
+| **[Intermission](https://github.com/CyrilFrancois/foundryrealm-intermission)** (PF2e) | the days between two missions: activities, checks, costs | `https://github.com/CyrilFrancois/foundryrealm-intermission/releases/latest/download/module.json` |
+| **[Craft a Scroll](https://github.com/CyrilFrancois/foundryrealm-scrolls)** (PF2e) | a button on the character sheet that crafts a scroll | `https://github.com/CyrilFrancois/foundryrealm-scrolls/releases/latest/download/module.json` |
+
+Install one, two or all three. When two are active in the same world they link by themselves: a building's card shows who
+offers services there, and the scroll dialog gains « Add to the intermission ».
 
 ## Install
-In Foundry's **Setup** screen → **Add-on Modules** → **Install Module**, paste this manifest URL in « Manifest URL »
-and click **Install**:
+In Foundry's **Setup** screen → **Add-on Modules** → **Install Module**, paste this in « Manifest URL », then **Install**:
 
 ```
 https://github.com/CyrilFrancois/foundryrealm/releases/latest/download/module.json
 ```
 
-Then, in the world, **Game Settings → Manage Modules** (GM), tick **FoundryRealm**, save. Later versions appear as an
-update on the same Setup screen.
+Then in the world: **Game Settings → Manage Modules**, tick **FoundryRealm**, save. Foundry may suggest the two sister modules:
+they are optional, untick them if you do not want them. Try it in a separate test world first.
 
-## Installation (français, pour le MJ)
-1. Écran **Configuration** de Foundry → **Modules complémentaires** → **Installer un module**.
-2. Coller l'URL du manifeste ci-dessus dans « URL du manifeste », puis **Installer**.
-3. Dans le monde : **Paramètres du jeu → Gérer les modules**, cocher **FoundryRealm**, enregistrer.
-4. Conseil : l'essayer d'abord dans un monde de test. Le module n'écrit rien tant que le MJ ne pose pas la carte du
-   royaume ou une épingle.
-5. Utilisation : outils dans les contrôles **Notes de journal** (icône marque-page, à gauche) : poser la carte du
-   royaume (icône carte), ajouter une épingle (icône repère) puis cliquer sur la carte. Double-clic sur une épingle
-   pour ouvrir son lieu.
+## Installation (français)
+Écran **Configuration** → **Modules complémentaires** → **Installer un module** : collez l'URL ci-dessus, puis
+**Installer**. Dans le monde : **Paramètres du jeu → Gérer les modules**, cochez **FoundryRealm**. Les deux autres modules
+proposés sont facultatifs. À essayer d'abord dans un monde à part.
 
 ## How the GM uses it
 All tools are in the **Journal Notes** controls (the bookmark icon on the left), GM only:
@@ -55,7 +57,7 @@ All tools are in the **Journal Notes** controls (the bookmark icon on the left),
 
 Pins work on any scene, so a village scene can hold its own pins (a manor, a district) the same way.
 
-## Village maps (0.2.0)
+## Village maps
 A pin's scene becomes a **village**: the GM's map image under Foundry's core hex grid, where each hex has a terrain and
 the buildings are **establishments**, each a footprint of several hexes. Nothing applies a rule: the data describes the
 village for the GM, the players and later views (a 3D/voxel view reads the same record). All tools are in the
@@ -111,7 +113,24 @@ clock, so the first double-click opens the place like any other (0.1.1). Core's 
 `getRealmScene()`, `createPin({name, x, y, img, visible})`, `getPins(scene)`, `renamePin(note, name)`,
 `setPinVisible(note, visible)`, `isPinVisible(note)`, `deletePin(note, {deleteScene})`, `openPin(note)`.
 
-## Voxel scenes (0.3.0, not released)
+## FoundryRealm scenes and the editor
+A FoundryRealm scene is a normal Foundry scene made of hex tiles from the module's own library (205 neutral tiles:
+houses, shops, roads, rivers, walls, trees, obstacles, lights, realm-scale land and settlements).
+- **Create:** in the Scenes sidebar, « Create FoundryRealm scene » asks for a hexagon (sides A, B, C; 3, 4, 5 gives
+  36 cells) or a grid over an image, the hex size in pixels and the scale (local 10 ft hexes, realm 6 mile hexes).
+- **Edit (GM):** the FoundryRealm editor opens on the right. Library tab: pick a scale and a category, search, then drag
+  a card onto a cell, or click a card and then click cells. Tile tab: the selected cell's card, its movement and
+  elevation overrides, a note. Grid tab: the shape, the size, Export. Keys: R turns the selected cell, Delete clears
+  it, Ctrl+Z undoes the last change.
+- **Joins:** roads, rivers and walls join their neighbours by themselves. Every change is built in the GM's browser and
+  checked: a change that would leave a mismatched edge is refused, and the scene keeps its state.
+- **What players see:** each cell is one Tile, with a top picture (2D) and a voxel model (3D Canvas, when it is
+  installed), updated live. « Blocked » tiles are ringed with walls; « difficult » tiles form one Region with Foundry's
+  « Modify Movement Cost » behaviour.
+- **Files:** the built hexes are uploaded to the world's data, `foundryrealm-realm/<scene id>/`. Import reads a file
+  written by Export.
+
+## Voxel village scenes
 The village tools gain **Build voxel scene** (cubes icon) and **Remove voxel scene**, for the GM on a village scene.
 « Build » reads the meshes generated for this scene on the GM's own computer, in `Data/foundryrealm-voxel/<scene id>/`
 (`manifest.json` and `.glb` files), and places one Tile per mesh with 3D Canvas's model flags; the 2D map stays
@@ -142,7 +161,7 @@ API: `toggleView()`, `currentView()`, `buildingCard(scene, establishment)`, `bui
 `tokenScale(scene, w, h)`, `isVoxelVillage(scene)`. API (GM): `readVoxelManifest(scene)`, `voxelFreshness(layout, manifest)`, `placeVoxelScene(scene, manifest, {mode, base})`,
 `removeVoxelScene(scene)`, `voxelTiles(scene)`, `tileBox(bbox)`, `layoutHash(layout)`.
 
-**Buildings from a description (on main, not released).** In the Establishments list each building gains
+**Buildings from a description.** In the Establishments list each building gains
 **Describe / rebuild** (wand icon) and **Restore** (when it has a previous level). The GM writes what the building should
 be (« a stone forge with a tall chimney », « add a second storey and a chimney »); the module stores the request in the
 scene's flags (`flags.foundryrealm.buildQueue`). A generator on the GM's own computer, kept outside this repository,
@@ -153,7 +172,7 @@ API (GM): `requestBuild(scene, id, {kind, description})`, `buildQueue(scene)`, `
 floors, description})`, `restoreBuildingLevel(scene, id)`, `revertBuildingLevel(scene, id, snapshot)`,
 `swapVoxelChunks(scene, manifest, ids)`.
 
-Village API (0.2.0), for later phases and scripts:
+Village API, for later phases and scripts:
 - read: `getEstablishments(scene)`, `getHex(scene, q, r)` → `{q, r, i, j, x, y, terrain, confidence, elevation,
   description, establishmentId}`, `establishmentAt(scene, q, r)`, `getVillage(scene)`, `hexAtPoint(scene, {x, y})`,
   `hexCenter(scene, {q, r})`, `mapHexes(scene)`, `buildLayout(scene)`;
@@ -162,23 +181,6 @@ Village API (0.2.0), for later phases and scripts:
   `toggleFootprintHex(scene, id, {q, r})`, `setHexFields(scene, hexes, {terrain, elevation, description})`,
   `setOutlinesShown(scene, shown)`, `applyTerrainMask(scene, src)`, `exportLayout(scene)`;
 - checks: `validateVillage(record)`, `validateLayout(layout)` return the list of problems (empty = valid).
-
-## FoundryRealm scenes and the editor (phase 5d, not released)
-A FoundryRealm scene is a normal Foundry scene made of hex tiles from the module's own library (205 neutral tiles:
-houses, shops, roads, rivers, walls, trees, obstacles, lights, realm-scale land and settlements).
-- **Create:** in the Scenes sidebar, « Create FoundryRealm scene » asks for a hexagon (sides A, B, C; 3, 4, 5 gives
-  36 cells) or a grid over an image, the hex size in pixels and the scale (local 10 ft hexes, realm 6 mile hexes).
-- **Edit (GM):** the FoundryRealm editor opens on the right. Library tab: pick a scale and a category, search, then drag
-  a card onto a cell, or click a card and then click cells. Tile tab: the selected cell's card, its movement and
-  elevation overrides, a note. Grid tab: the shape, the size, Export. Keys: R turns the selected cell, Delete clears
-  it, Ctrl+Z undoes the last change.
-- **Joins:** roads, rivers and walls join their neighbours by themselves. Every change is built in the GM's browser and
-  checked: a change that would leave a mismatched edge is refused, and the scene keeps its state.
-- **What players see:** each cell is one Tile, with a top picture (2D) and a voxel model (3D Canvas, when it is
-  installed), updated live. « Blocked » tiles are ringed with walls; « difficult » tiles form one Region with Foundry's
-  « Modify Movement Cost » behaviour.
-- **Files:** the built hexes are uploaded to the world's data, `foundryrealm-realm/<scene id>/`. Import reads a file
-  written by Export.
 
 ## Development
 - The folder name must equal the `id` (`foundryrealm`) inside `Data/modules/`

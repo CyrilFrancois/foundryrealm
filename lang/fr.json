@@ -194,7 +194,11 @@
       "None": "(aucun)",
       "Linked": "Lien de journal enregistré.",
       "Missing": "Ce journal n'existe plus.",
-      "NoAccess": "Vous ne pouvez pas voir ce journal."
+      "NoAccess": "Vous ne pouvez pas voir ce journal.",
+      "Services": "Services ici (Intermission)",
+      "OpenServices": "Demander un service",
+      "NoServices": "Personne n'offre encore de service ici.",
+      "LinkNpc": "Qui travaille ici"
     },
     "Realm": {
       "Panel": {
@@ -325,7 +329,7 @@
         "Description": "Description",
         "File": "Ou collez un fichier de bâtiment (5b)",
         "WatcherOn": "Le constructeur local est connecté : « Depuis une description » demande à Claude.",
-        "NoWatcher": "« Depuis une description » demande le constructeur local (voxel/foundry/watch.mjs) connecté à ce monde ; il ne l’est pas. Collez plutôt un fichier de bâtiment.",
+        "NoWatcher": "« Depuis une description » demande un programme de construction local, pas encore publié. Collez plutôt un fichier de bâtiment.",
         "FromDescription": "Depuis une description",
         "FromFile": "Depuis un fichier collé",
         "NeedDescription": "Écrivez d’abord une description.",

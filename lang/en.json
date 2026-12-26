@@ -194,7 +194,11 @@
       "None": "(none)",
       "Linked": "Journal link saved.",
       "Missing": "That journal no longer exists.",
-      "NoAccess": "You cannot see that journal."
+      "NoAccess": "You cannot see that journal.",
+      "Services": "Services here (Intermission)",
+      "OpenServices": "Ask for a service",
+      "NoServices": "No one offers a service here yet.",
+      "LinkNpc": "Who works here"
     },
     "Realm": {
       "Panel": {
@@ -325,7 +329,7 @@
         "Description": "Description",
         "File": "Or paste a building file (5b)",
         "WatcherOn": "The local builder is connected: « From a description » asks Claude.",
-        "NoWatcher": "« From a description » needs the local builder (voxel/foundry/watch.mjs) connected to this world; it is not. Paste a building file instead.",
+        "NoWatcher": "« From a description » needs a local builder program that is not published yet. Paste a building file instead.",
         "FromDescription": "From a description",
         "FromFile": "From a pasted file",
         "NeedDescription": "Write a description first.",
